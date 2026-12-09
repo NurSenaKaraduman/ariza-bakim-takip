@@ -16,7 +16,8 @@ Hazırlananlar:
 - Uygulama çalıştırıldı; üç örnek makine DevExpress tablosunda görüntülendi.
 - Örnekleri yenileme düğmesi çalıştırıldı; üç kayıt yeniden listelendi.
 - Çözüm Visual Studio 2026'da açıldı.
-- Formun tasarım ekranı henüz doğrulanmadı; Visual Studio'nun hesap penceresinin kullanıcı tarafından kapatılması bekleniyor.
+- Formun tasarım ekranı henüz doğrulanmadı. Açılıştaki hesap penceresinden sonra Dosya Aç iletişim kutusunda otomasyonun odağı doğru koruyamaması nedeniyle tasarım kontrolü tamamlanamadı.
+- Başlangıç kodu, özel `NurSenaKaraduman/ariza-bakim-takip` GitHub deposuna aktarıldı.
 
 ### Lisans durumu
 
