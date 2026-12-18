@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arıza ve Bakım Takip · Kısa Çalışma Rehberi</title>
+<style>
+:root{color-scheme:dark;--bg:#18171b;--panel:#242127;--line:#463640;--text:#f3eaf0;--muted:#c5b4c0;--rose:#efadd0;--soft:#48273c;--green:#acd8c0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Segoe UI",Arial,sans-serif}main{max-width:940px;margin:auto;padding:48px 26px 64px}h1{font-size:clamp(29px,5vw,42px);line-height:1.2;margin:12px 0 18px}h2{font-size:25px;margin:0 0 16px}h3{font-size:18px;margin:0 0 6px}p{margin:8px 0 14px}.eyebrow{color:var(--rose);font-size:13px;letter-spacing:2px;text-transform:uppercase}.muted,small{color:var(--muted)}nav{display:flex;flex-wrap:wrap;gap:10px;margin:25px 0 36px}a{color:var(--rose)}nav a{border:1px solid var(--line);padding:6px 14px;border-radius:24px;text-decoration:none}section{margin-top:42px;padding-top:22px;border-top:1px solid var(--line);scroll-margin-top:20px}.box,.node{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.notice{border-left:3px solid var(--rose);padding:10px 16px;background:var(--soft);border-radius:0 10px 10px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.node{text-align:center}.node strong{color:var(--rose);display:block}.arrow{text-align:center;color:var(--muted);font-size:22px;margin:3px}.planned{border-style:dashed}.badge{display:inline-block;border-radius:6px;background:var(--soft);color:var(--rose);padding:2px 8px;font-size:13px}code{font-family:Consolas,monospace;font-size:.91em;overflow-wrap:anywhere;color:var(--rose)}pre{overflow:auto;background:#111116;padding:20px;border-radius:12px;line-height:1.8}pre code{color:#e9dce7;white-space:pre}.kw{color:#d4a6f2}.str{color:#acd8c0}.method{color:#f1cb92}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--rose);font-weight:600}ol{padding-left:24px}li{margin:8px 0}details{background:var(--panel);border-radius:10px;padding:12px 16px;margin:10px 0}summary{font-weight:600;cursor:pointer}details p{margin-bottom:3px}.flow{counter-reset:flow}.step{display:flex;gap:14px;margin:14px 0}.step::before{counter-increment:flow;content:counter(flow);flex:0 0 32px;height:32px;text-align:center;border-radius:50%;background:var(--soft);color:var(--rose);font-weight:700}.step p{margin:0}.diagram{width:100%;height:auto;display:block;margin:12px 0}.diagram text{fill:var(--text);font:16px "Segoe UI",Arial,sans-serif}.diagram .title{fill:var(--rose);font-weight:600}.diagram rect{fill:var(--panel);stroke:var(--line);stroke-width:1.5}.diagram path{fill:none;stroke:var(--rose);stroke-width:2}.diagram .label{fill:var(--muted);font-size:13px}footer{margin-top:40px;color:var(--muted);font-size:13px}@media(max-width:620px){main{padding:28px 18px}.grid{grid-template-columns:1fr}td,th{padding:10px 7px}h2{font-size:22px}}@media print{:root{color-scheme:light;--bg:white;--text:#222;--muted:#555;--panel:#faf7fa;--line:#ccc;--rose:#80345e;--soft:#f4e8ef}main{max-width:none;padding:0}nav{display:none}section{break-inside:avoid;margin-top:24px}pre{background:#f4f1f4}pre code{color:#222}.kw{color:#68368a}.str{color:#276040}.method{color:#805119}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="eyebrow">Kısa çalışma rehberi · 18 Aralık 2026</div>
+<h1>Makine Öğrenmesi Destekli<br>Arıza Analizi ve Bakım Takip Sistemi</h1>
+<p class="muted">Bugüne kadar yaptığımız bölümün mimarisi. 30 Aralık sunumuna hazırlanırken hızlıca tekrar etmek için.</p>
+<div class="notice"><strong>Şu an:</strong> İlk DevExpress ekranı, SQLite bağlantısı ve makine CRUD servisi çalışıyor. Ekranın veritabanı bağlantısı, ölçüm/bakım servisleri ve makine öğrenmesi modeli henüz eklenmedi.</div>
+</header>
+<nav aria-label="İçindekiler"><a href="#mimari">Mimari</a><a href="#tablolar">Tablolar</a><a href="#akis">Kayıt akışı</a><a href="#oop">OOP</a><a href="#sunum">Sunum</a></nav>
+
+<section id="mimari">
+<div class="eyebrow">01 · Büyük resim</div><h2>Hangi bölüm ne yapıyor?</h2>
+<p>Bir <strong>çözüm</strong> (<code>.sln</code>), birden fazla projeyi Visual Studio’da birlikte açar. Bizim çözümümüzde artık beş proje var; Application ikinci aşamada eklendi.</p>
+<div class="box" style="margin-bottom:16px"><h3>Application — iş kuralları</h3><p><code>MakineServisi</code>, makine ekleme/listeleme/güncelleme/silme işlemlerini yönetir. Tekrarlanan kodu ve bağlı kayıt varken silmeyi engeller. <code>IMakineDeposu</code> veriye erişmek için gereken işlemleri tanımlar; EF Core kodu içermez.</p></div>
+<div class="grid">
+<div class="box"><h3>Domain — kavramlarımız</h3><p>Makine, ölçüm, bakım ve analiz sınıfları burada. Nesne oluşturulurken boş metin, geçersiz kimlik ve sayı kontrollerini yapar.</p><small>Örnek dosya: <code>Entities/Makine.cs</code></small></div>
+<div class="box"><h3>Infrastructure — veri erişimi</h3><p>EF Core ile sınıfların SQLite tablolarına karşılığını, ilişkileri ve bağlantı ayarlarını tanımlar.</p><small><code>Data/ArizaBakimDbContext.cs</code><br><code>Data/VeritabaniBaglantisi.cs</code></small></div>
+<div class="box"><h3>WinForms — kullanıcı ekranı</h3><p>DevExpress penceresi, tablo ve düğme burada. İlk günün üç örnek makinesini şimdilik bellekte gösterir.</p><small><code>Forms/MainForm.cs</code> davranışı,<br><code>MainForm.Designer.cs</code> kontrolleri tanımlar.</small></div>
+<div class="box"><h3>KurulumKontrolu — deneme aracı</h3><p>Bugün çalıştırdığın konsol programı. Ekrana ihtiyaç duymadan dosyaya kayıt ve geri okumayı, ardından 26 makine CRUD/iş kuralı kontrolünü çalıştırır.</p><small><code>tools/ArizaBakimTakip.KurulumKontrolu/Program.cs</code></small></div>
+</div>
+<h3 style="margin-top:24px">Mevcut bağlantılar</h3>
+<div class="grid">
+<div><div class="node"><strong>WinForms</strong>DevExpress ekranı</div><div class="arrow" aria-hidden="true">↓</div><div class="node"><strong>Domain</strong>Makine nesneleri</div><p class="muted">Ekran, örnek listeyi bellekte oluşturur.</p></div>
+<div><div class="node"><strong>KurulumKontrolu</strong>Konsol giriş noktası</div><div class="arrow" aria-hidden="true">↓</div><div class="node"><strong>Application → depo arayüzü</strong>MakineServisi iş kurallarını denetler</div><div class="arrow" aria-hidden="true">↓</div><div class="node"><strong>Infrastructure → Domain</strong>MakineDeposu, EF Core ve sınıflar</div><div class="arrow" aria-hidden="true">↓</div><div class="node"><strong>SQLite</strong>Kalıcı .db dosyası</div></div>
+</div>
+<div class="box planned" style="margin-top:18px"><span class="badge">Sonraki aşama</span><p><strong>WinForms → Application servisleri → Infrastructure → SQLite</strong></p><p>Application ve makine CRUD işlemleri artık hazır. Planlanan kısım, formdaki düğmeleri bu servislere bağlamak. ML.NET modeli de daha sonra analiz akışına eklenecek.</p></div>
+<p class="muted">Neden ayırıyoruz? Ekranın çizimi, iş kuralları ve veriyi saklama kodu birbirine karışmasın. Domain, DevExpress veya EF Core paketine bağımlı değil.</p>
+</section>
+
+<section id="tablolar">
+<div class="eyebrow">02 · Verinin düzeni</div><h2>Dört tablo, üç ilişki</h2>
+<svg class="diagram" viewBox="0 0 820 380" role="img" aria-labelledby="er-title er-desc">
+<title id="er-title">Makine, ölçüm, bakım ve analiz ilişkileri</title><desc id="er-desc">Bir makinenin sıfır veya daha çok ölçümü ve bakımı; bir ölçümün sıfır veya daha çok analiz sonucu olabilir. Her alt kayıt tek bir üst kayda bağlıdır.</desc>
+<rect x="25" y="22" width="300" height="108" rx="12"/><text class="title" x="46" y="55">Makineler</text><text x="46" y="82">Id · Kod · Ad · Model</text><text class="label" x="46" y="107">PK: Id · Kod benzersiz</text>
+<rect x="480" y="22" width="315" height="108" rx="12"/><text class="title" x="500" y="55">Olcumler</text><text x="500" y="82">Id · MakineId · ölçüm değerleri</text><text class="label" x="500" y="107">PK: Id · FK: MakineId</text>
+<rect x="25" y="246" width="300" height="108" rx="12"/><text class="title" x="46" y="279">BakimKayitlari</text><text x="46" y="306">Id · MakineId · tarih · açıklama</text><text class="label" x="46" y="331">PK: Id · FK: MakineId</text>
+<rect x="480" y="246" width="315" height="108" rx="12"/><text class="title" x="500" y="279">AnalizSonuclari</text><text x="500" y="306">Id · OlcumId · karar · skor · sürüm</text><text class="label" x="500" y="331">PK: Id · FK: OlcumId</text>
+<path d="M325 76 H480"/><text class="label" x="337" y="64">1</text><text class="label" x="434" y="64">0..N</text>
+<path d="M175 130 V246"/><text class="label" x="189" y="153">1</text><text class="label" x="189" y="232">0..N</text>
+<path d="M635 130 V246"/><text class="label" x="649" y="153">1</text><text class="label" x="649" y="232">0..N</text>
+</svg>
+<p><strong>PK:</strong> Kaydın kendi kimliği. <strong>FK:</strong> Bağlı olduğu kaydın kimliği. <strong>0..N:</strong> Hiç kayıt olmayabilir veya birçok kayıt olabilir.</p>
+<div class="table-wrap"><table><thead><tr><th>Sınıf</th><th>Ne tutuyor?</th></tr></thead><tbody>
+<tr><td><code>Makine</code></td><td>Makinenin kodu, adı ve ekipman modeli.</td></tr>
+<tr><td><code>Olcum</code></td><td>Makine kimliği, ürün tipi, sıcaklıklar (Kelvin), devir (rpm), tork (Nm) ve aşınma (dakika).</td></tr>
+<tr><td><code>BakimKaydi</code></td><td>Makine kimliği, bakım tarihi, açıklaması ve tamamlanma durumu.</td></tr>
+<tr><td><code>AnalizSonucu</code></td><td>Ölçüm kimliği, arıza var/yok kararı, ham skor ve ML modelinin sürümü. Henüz sonuç üretilmedi.</td></tr>
+</tbody></table></div>
+<p><strong>Örnek:</strong> Makine <code>Id = 1</code> ise ona ait üç ölçümün de <code>MakineId</code> değeri 1 olabilir. Ölçümlerin kendi <code>Id</code> değerleri farklı olur.</p>
+<p class="muted">Makine kodu tekrar edemez. Olmayan makineye bağlı ölçüm kaydedilemez. Bağlı ölçüm veya bakımı olan makinenin doğrudan silinmesi <code>Restrict</code> ile engellenir.</p>
+</section>
+
+<section id="akis">
+<div class="eyebrow">03 · Kod nasıl ilerliyor?</div><h2>İlk bağlantı denemesinin kayıt akışı</h2>
+<p>Şu anda kayıt işlemini konsol programı başlatıyor. Formdaki bir “Kaydet” düğmesine henüz bağlamadık.</p>
+<div class="flow">
+<div class="step"><p><strong>Program.cs</strong> dosya yolunu seçer. <code>VeritabaniBaglantisi</code> SQLite ayarlarını oluşturur.</p></div>
+<div class="step"><p><strong>ArizaBakimDbContext</strong> açılır. <code>EnsureCreatedAsync()</code> ilk şemayı gerektiğinde oluşturur.</p></div>
+<div class="step"><p><strong>Makine var mı?</strong> <code>KONTROL-001</code> kodu aranır. Aynı dosyada varsa örnek tekrar eklenmez.</p></div>
+<div class="step"><p><strong>new Makine(...)</strong> kurucuyu çalıştırır. <code>GirdiKontrolu</code> metinleri doğrular; nesne bellekte oluşur.</p></div>
+<div class="step"><p><strong>Add → SaveChangesAsync</strong> ile makine dosyaya yazılır; veritabanının ürettiği <code>Id</code> alınır.</p></div>
+<div class="step"><p><strong>Olcum ve BakimKaydi</strong> bu makine kimliğiyle oluşturulup ikinci <code>SaveChangesAsync</code> çağrısıyla kaydedilir.</p></div>
+<div class="step"><p><strong>Yeni context ile geri okunur.</strong> Makine ve bağlı kayıtlar bulunursa başarı mesajı yazılır.</p></div>
+</div>
+<pre><code><span class="kw">var</span> makine = <span class="kw">new</span> Makine(<span class="str">"CNC-001"</span>, <span class="str">"CNC Freze"</span>, <span class="str">"Örnek Model"</span>);
+context.Makineler.<span class="method">Add</span>(makine);
+<span class="kw">await</span> context.<span class="method">SaveChangesAsync</span>();</code></pre>
+<ol><li><code>new</code>: Geçerli değerlerle bellekte bir nesne oluşturur.</li><li><code>Add</code>: EF Core’a bu nesnenin ekleneceğini bildirir.</li><li><code>SaveChangesAsync</code>: Değişiklikleri veritabanına yazar.</li></ol>
+<div class="notice"><strong>Senin çalıştırdığın kontrol başarılıydı.</strong> Bir makine, bir ölçüm ve bir bakım kaydı geri okundu. Analiz sayısının 0 olması normal; model henüz eklenmedi. “0 koduyla çıkış yaptı” da programın hatasız bittiğini gösterir.</div>
+<p class="muted">Not: <code>EnsureCreated</code>, var olan veritabanının şemasını yeni sınıf değişikliklerine göre otomatik güncellemez. Veritabanının tam konumu konsol çıktısında yazıyor; çalışma klasörüne göre değişebilir.</p>
+</section>
+
+<section id="makine-crud">
+<div class="eyebrow">İkinci aşama · Makine CRUD</div><h2>Servis üzerinden kayıt</h2>
+<p><strong>Kontrol programı → MakineServisi → IMakineDeposu → MakineDeposu → DbContext → SQLite</strong></p>
+<p>Örneğin servis önce geçerli bir Makine nesnesi oluşturur; kodun kullanılıp kullanılmadığını sorar. Uygunsa depo kaydı SQLite'a yazar. Güncellemede kimlik korunur; ölçüm veya bakım kaydı olan makine silinemez.</p>
+<p>Kontrol programı 26 denemeyi ayrı bir dosyada çalıştırır. Son satır: <code>SONUÇ: SQLite bağlantısı ve makine CRUD kontrolleri başarılı.</code></p>
+<p class="muted">Bu aşama yalnızca makine CRUD işlemleridir. Ekrana bağlama ve diğer kayıt türlerinin servisleri sonraki adımlardır.</p>
+</section>
+<section id="oop">
+<div class="eyebrow">04 · Dersle bağlantısı</div><h2>OOP bizim kodda nerede?</h2>
+<div class="table-wrap"><table><thead><tr><th>Kavram</th><th>Bizim örneğimiz</th></tr></thead><tbody>
+<tr><td>Sınıf / nesne</td><td><code>Makine</code> sınıf, <code>new Makine(...)</code> ile oluşan tek bir makine nesnedir.</td></tr>
+<tr><td>Kapsülleme</td><td><code>public string Kod { get; private set; }</code>: dış kod okuyabilir; doğrudan değiştiremez. Başlangıç değerleri kurucuda, değişiklikler BilgileriGuncelle metodunda denetlenir.</td></tr>
+<tr><td>Kurucu aşırı yükleme</td><td>Makine’nin kimlik alan ve almayan iki public kurucusu var. <code>: this(...)</code> ortak kurucuyu çağırır.</td></tr>
+<tr><td>Kalıtım</td><td><code>MainForm : XtraForm</code> ve <code>ArizaBakimDbContext : DbContext</code>.</td></tr>
+<tr><td>Override / çok biçimlilik</td><td><code>OnModelCreating</code>, DbContext’in sanal metodunu özelleştirir. Designer’daki <code>Dispose</code> da override edilir.</td></tr>
+<tr><td>Generic koleksiyon / arayüz</td><td><code>ICollection&lt;Olcum&gt;</code> bir arayüz; <code>List&lt;Olcum&gt;</code> somut liste. Kendi arayüzlerimiz: IMakineServisi ve IMakineDeposu.</td></tr>
+<tr><td>Hata yönetimi</td><td>Kurucular geçersiz değerlerde exception üretir. Kontrol programındaki <code>try/catch</code> işlem hatasını yakalayıp mesaj gösterir.</td></tr>
+</tbody></table></div>
+<p class="muted"><code>partial</code>: MainForm.cs ile MainForm.Designer.cs, aynı sınıfın iki parçasıdır. İki ayrı pencere oluşturmaz.</p>
+</section>
+
+<section id="sunum">
+<div class="eyebrow">05 · Kendini dene</div><h2>Sunum için beş kısa soru</h2>
+<p class="muted">Önce kendi cevabını söyle, sonra soruya tıklayıp kontrol et. Cevaplar bugünkü kodun durumunu anlatıyor.</p>
+<details><summary>Neden projeyi katmanlara ayırdın?</summary><p>Ekran, iş kavramları ve veritabanı kodunu ayrı tutmak için. Domain sınıfları DevExpress’i ve SQLite sağlayıcısını tanımıyor; veri eşlemeleri Infrastructure içinde.</p></details>
+<details><summary>Kaydın gerçekten saklandığını nasıl anladın?</summary><p>Yazma context’i kapandıktan sonra yeni bir context ile aynı dosyadan makine ve ilişkileri okundu. Aynı dosyada tekrar çalıştırınca örnek yeniden eklenmiyor.</p></details>
+<details><summary>Bir makineye birden fazla ölçüm nasıl bağlanıyor?</summary><p>Her ölçüm kendi Id değerini taşır. Aynı makineye ait ölçümlerin MakineId alanı aynı Makine.Id değerine işaret eder. Bu bire çok ilişkidir.</p></details>
+<details><summary>İlk ekrandaki yenile düğmesi ne yapıyor?</summary><p>MainForm.Designer.cs içindeki Click bağlantısı, MainForm.cs içindeki olay metodunu çağırır. Metot OrnekleriYukle’yi çalıştırır ve bellekteki üç örnek yeniden oluşturulur. Henüz veritabanından listeleme yapmaz.</p></details>
+<details><summary>Yapay zekâ kısmı şu anda ne durumda?</summary><p>Ölçüm ve analiz sonucu sınıfları hazır. Model eğitimi ve tahmin kodu henüz yok. AnalizSonucu.Skor ham skor için ayrıldı; kendiliğinden güven yüzdesi anlamına gelmez.</p></details>
+<div class="box" style="margin-top:22px"><h3>Dosyaları hangi sırayla okuyayım?</h3><p><code>Makine.cs → Olcum.cs / BakimKaydi.cs / AnalizSonucu.cs → GirdiKontrolu.cs → ArizaBakimDbContext.cs → VeritabaniBaglantisi.cs → KurulumKontrolu/Program.cs</code></p><small>İlk ekran için: WinForms/Program.cs → MainForm.cs → MainForm.Designer.cs.</small></div>
+</section>
+<footer>Güncel sürüm · 1. gün ve 2. günün iki aşaması · 18 Aralık 2026.<br>Proje ilerledikçe bu rehber güncellenecek. Tek dosyadır; internet bağlantısı gerektirmez.</footer>
+</main></body></html>
