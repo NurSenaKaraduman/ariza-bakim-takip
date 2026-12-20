@@ -1,110 +1,189 @@
-# Makine Öğrenmesi Destekli Arıza Analizi ve Bakım Takip Sistemi
+<div align="center">
 
-Nesne Tabanlı Programlama dersi için geliştirilen bireysel Windows Forms dönem projesi.
+# Makine Öğrenmesi Destekli<br>Arıza Analizi ve Bakım Takip Sistemi
 
-## Mevcut durum
+**Makineyi tanımla · Ölçümü analiz et · Bakımı takip et**
 
-2. gün çalışmasında SQLite bağlantısı ve dört ilişkili tablo eklendi. Ardından Application katmanı ve makine ekleme, listeleme, güncelleme, silme (CRUD) servisleri hazırlandı. 3. gün çalışmasında ölçüm ve bakım servisleri de eklendi. Kontrol programı kalıcılığı, 26 makine kontrolünü ve 33 ölçüm/bakım kontrolünü doğruluyor.
+C# · .NET 10 · Windows Forms · DevExpress · SQLite · ML.NET
 
-WinForms uygulamasında makine yönetimi, ölçüm ve analiz, bakım kayıtları olmak üzere üç sekme bulunur. Makine CRUD, ölçüm ekleme/listeleme/silme, kayıtlı modelle analiz ve analiz geçmişi ile bakım CRUD ve tamamlanma durumu servis katmanına bağlandı. Analizi bulunan ölçümler ve bağlı kaydı bulunan makineler korunur. İlk model eğitimi kullanıcı tarafından başlatılıp tamamlandı; model kaydetme/yükleme ve analiz sonuçlarının SQLite'a yazılması doğrulandı. 20 Aralık 2026'da kullanıcı temel ekleme, analiz ve bakım senaryosunu uygulama üzerinden çalıştırdı; kayıtlar yeniden açılışta korundu. Ayrıntılı iş kuralı kontrolleri konsol testleriyle doğrulandı.
+</div>
 
-## Gereksinimler
+Makine bilgilerini, çalışma ölçümlerini ve bakım geçmişini tek bir masaüstü uygulamada bir araya getirir. Kaydedilen ölçümler, yerel bir makine öğrenmesi modeliyle **arıza var / arıza yok** olarak sınıflandırılır; sonuçlar model sürümüyle birlikte saklanır.
 
-- .NET 10 SDK. `global.json`, kurulu .NET 10 SDK'larından uygun olanı seçer.
-- Visual Studio 2026 ve .NET masaüstü geliştirme iş yükü: son masaüstü uygulaması için.
-- DevExpress WinForms 26.1.5 ve uygun kullanım hakkı: DevExpress ekranları için.
+Fırat Üniversitesi **Nesne Tabanlı Programlama** dersi kapsamında geliştirilen bireysel dönem projesidir.
 
-Veritabanı kontrol projesi DevExpress'e bağlı değildir.
+[Özellikler](#özellikler) · [Kurulum](#kurulum-ve-çalıştırma) · [Mimari](#mimari-ve-oop) · [Model sonuçları](#makine-öğrenmesi) · [Belgeler](#belgeler)
 
-## Masaüstü uygulamasını çalıştırma
+## Özellikler
 
-`ArizaBakimTakip.sln` dosyasını açın, `ArizaBakimTakip.WinForms` projesini başlangıç projesi olarak seçin ve Ctrl+F5 ile çalıştırın. Uygulama ilk açılışta `%LocalAppData%/ArizaBakimTakip/ariza-bakim.db` dosyasında şemayı oluşturur; örnek makineleri otomatik eklemez. Kullanıcı kayıtları aynı Windows hesabında uygulama yeniden açıldığında aynı dosyadan okunur. Bu dosya konsol kontrol veritabanlarından ayrıdır ve Git'e eklenmez.
+| Ekran | Yapılabilecek işlemler |
+|---|---|
+| **Makine yönetimi** | Makine ekleme, listeleme, düzenleme ve onayla silme; kod, ad ve model bilgilerini yönetme. |
+| **Ölçüm ve analiz** | Seçilen makineye ölçüm ekleme, kayıtları filtreleme, kayıtlı modelle analiz ve analiz geçmişini görüntüleme. |
+| **Bakım kayıtları** | Tarih ve açıklamayla bakım oluşturma, düzenleme, silme ve bekliyor/tamamlandı durumunu değiştirme. |
 
-Eğitilmiş model ve JSON raporu derleme çıktısındaki `models` klasörüne kopyalanır. Model ilk analizde yüklenir ve bütünlüğü denetlenir; tekrar eğitim gerekmez. DevExpress paketlerinin kullanımı için geçerli lisans/deneme koşulları uygulanır; lisans anahtarı veya derlenmiş DevExpress kitaplıkları paylaşılmaz.
+- Kayıtlar SQLite dosyasında tutulur; uygulama kapatılıp açıldığında korunur.
+- Boş/geçersiz girdiler ve tekrarlanan makine kodları denetlenir; kullanıcıya açıklayıcı mesajlar gösterilir.
+- Ölçümü veya bakımı olan makinelerin, analiz sonucu olan ölçümlerin silinmesi engellenir.
+- Ölçümler geçmiş kayıt olarak korunur; yeni değerler için yeni ölçüm eklenir.
+- Eğitilmiş model uygulamayla birlikte bulunur; analiz için yeniden eğitim veya bulut API çağrısı gerekmez.
 
-### Temel demo senaryosu
+## Kurulum ve çalıştırma
 
-1. Makine yönetiminde `CNC-001`, `CNC Freze`, `Model A` bilgileriyle makine ekleyin, düzenleyin ve yenileyin.
-2. Ölçüm ve analiz sekmesinden makineyi seçin ve aşağıdaki AI4I 2020 test örneğini girin. Ardından kaydı seçerek **Modelle analiz et** düğmesini kullanın.
-3. Analiz geçmişinde model kararını, ham skoru ve model sürümünü kontrol edin. Ham skor güven yüzdesi değildir.
-4. Bakım kayıtlarında makineyi seçin, bakım ekleyin, güncelleyin ve tamamlanma durumunu değiştirin.
-5. Uygulamayı kapatıp açın; kayıtları ve analiz geçmişini yeniden görün. Bağlı kaydı olan makinenin veya analizi bulunan ölçümün silinemediğini doğrulayın.
+### Gereksinimler
 
-AI4I 2020 veri kümesinden UDI 4762 test örneği (arıza etiketi 1): ürün tipi `H`, hava `303,7 K`, işlem `311,9 K`, devir `1332 rpm`, tork `52,7 Nm`, aşınma `66 dk`. İlk model kontrolünde karar arıza var, ham skor yaklaşık 7,5017 idi. Bu sentetik test örneği gerçek bir fabrikada performans garantisi değildir. Kaynak ve lisans: [data/README.md](data/README.md).
+| Bileşen | Sürüm / açıklama |
+|---|---|
+| İşletim sistemi | Windows |
+| Geliştirme ortamı | Visual Studio 2026 — **.NET masaüstü geliştirme** iş yükü |
+| SDK | .NET 10 |
+| Arayüz | DevExpress WinForms **26.1.5**, uygun lisans/deneme koşullarıyla |
 
-## Veritabanı ve servis kontrollerini çalıştırma
+EF Core ve ML.NET bağımlılıkları NuGet üzerinden geri yüklenir. SQLite için ayrı bir veritabanı sunucusu kurulmaz.
 
-Proje klasöründe:
-
-```powershell
-dotnet restore tools/ArizaBakimTakip.KurulumKontrolu --configfile NuGet.Config
-dotnet run --project tools/ArizaBakimTakip.KurulumKontrolu
-```
-
-Alternatif olarak `ArizaBakimTakip.sln` dosyasını Visual Studio'da açıp `ArizaBakimTakip.KurulumKontrolu` projesini başlangıç projesi seçin ve Ctrl+F5 ile çalıştırın.
-
-Kontrol programı çalışma klasöründe `artifacts` altında bir SQLite dosyası kullanır; tam yolu ekrana yazar. İlk çalıştırmada örnek kayıt ekler, sonraki çalıştırmalarda aynı kaydı geri okur. Makine CRUD kontrolleri her çalıştırmada `artifacts/crud-kontrol` altında ayrı bir deneme dosyası oluşturur; önceki deneme kayıtlarını silmez.
-
-İlk bağlantı kontrolünde farklı bir dosya kullanmak için:
+### Projeyi açma
 
 ```powershell
-dotnet run --project tools/ArizaBakimTakip.KurulumKontrolu -- artifacts/deneme/baska-kontrol.db
+git clone --branch codex/initial-setup https://github.com/NurSenaKaraduman/ariza-bakim-takip.git
+cd ariza-bakim-takip
+dotnet restore ArizaBakimTakip.sln --configfile NuGet.Config
 ```
 
-## Proje yapısı
+1. Visual Studio’da **ArizaBakimTakip.sln** dosyasını açın.
+2. **ArizaBakimTakip.WinForms** projesine sağ tıklayıp **Başlangıç Projesi Olarak Ayarla** seçin.
+3. **Ctrl+F5** ile uygulamayı çalıştırın.
+
+Komut satırından çalıştırmak için:
+
+```powershell
+dotnet run --project src/ArizaBakimTakip.WinForms
+```
+
+**İlk açılış:** Liste boş başlar; örnek makineler otomatik eklenmez. Veritabanı aynı Windows kullanıcısı için aşağıdaki konumda oluşturulur:
 
 ```text
-src/
-  ArizaBakimTakip.Domain/          Makine, Olcum, BakimKaydi, AnalizSonucu
-  ArizaBakimTakip.Application/     Makine, ölçüm, bakım ve analiz servisleri/arayüzleri
-  ArizaBakimTakip.Infrastructure/  EF Core, SQLite ve veri erişim sınıfları
-  ArizaBakimTakip.WinForms/        DevExpress makine, ölçüm/analiz ve bakım ekranları
-tools/
-  ArizaBakimTakip.KurulumKontrolu/ Bağlantı, makine, ölçüm ve bakım kontrolleri
-  ArizaBakimTakip.ModelEgitimi/    Eğitim, değerlendirme ve analiz kaydı
-docs/
-  GUN2.md                        İlk aşama: sınıflar ve ilişkiler
-  GUN2_IS_MANTIGI.md              İkinci aşama: makine CRUD ve servisler
-  GUN3_OLCUM_BAKIM.md             Ölçüm ve bakım işlemleri
-  Calisma_Rehberi.html            Tarayıcıda açılan kısa mimari rehber
-  GUN3_MODEL.md                  Model eğitiminin nasıl başlatılacağı
-  ILERLEME.md                     Tamamlanan işler ve doğrulamalar
+%LOCALAPPDATA%\ArizaBakimTakip\ariza-bakim.db
 ```
 
-Application, `IMakineDeposu` arayüzüne bağımlıdır. Infrastructure içindeki `MakineDeposu` bu arayüzü EF Core ile uygular. Kontrol programı ve WinForms giriş noktası bu parçaları birleştirir; `MainForm` makine işlemlerini doğrudan EF Core yerine `IMakineServisi` üzerinden çağırır.
+Modelin ZIP ve JSON dosyaları derleme çıktısındaki `models` klasörüne kopyalanır. İlk analizde yüklenir ve dosya eşleşmesi denetlenir. DevExpress deneme/lisans durumu kullanılan kurulumun koşullarına bağlıdır; EXE oluşturmak deneme kısıtlamalarını kaldırmaz.
 
-Başarılı çalıştırmanın son satırı: **SONUÇ: SQLite, makine, ölçüm ve bakım kontrolleri başarılı.**
+## Kısa kullanım senaryosu
+
+1. **Makine yönetimi** sekmesinden kod, ad ve model bilgileriyle bir makine oluşturun.
+2. **Ölçüm ve analiz** sekmesinde bu makineyi seçin; ürün tipi, sıcaklıklar, devir, tork ve aşınma değerlerini kaydedin.
+3. Ölçüm satırını seçip **Modelle analiz et** düğmesine basın. Karar, ham skor ve model sürümünü analiz geçmişinde inceleyin.
+4. **Bakım kayıtları** sekmesinde aynı makineye bir bakım ekleyin; tamamlanma durumunu güncelleyin.
+5. Uygulamayı yeniden açarak kayıtların korunduğunu kontrol edin.
+
+<details>
+<summary>Analizi denemek için örnek ölçüm</summary>
+
+AI4I 2020 veri kümesindeki **UDI 4762** test kaydı:
+
+| Ürün tipi | Hava (K) | İşlem (K) | Devir (rpm) | Tork (Nm) | Aşınma (dk) |
+|---|---:|---:|---:|---:|---:|
+| H | 303,7 | 311,9 | 1332 | 52,7 | 66 |
+
+Depodaki model bu örnek için **Arıza var** kararı ve yaklaşık **7,5017** ham skor üretmiştir. Bu tek örnek, genel model başarısının yerine geçmez. Kaynak ve lisans: [veri kümesi notları](data/README.md).
+
+</details>
+
+## Mimari ve OOP
+
+Arayüz, iş kuralları ve veri erişimi dört projeye ayrılmıştır:
+
+| Katman | Sorumluluğu |
+|---|---|
+| **Domain** | `Makine`, `Olcum`, `BakimKaydi`, `AnalizSonucu` ve değer doğrulamaları. |
+| **Application** | Servisler, iş kuralları ve depo/tahmin arayüzleri. |
+| **Infrastructure** | EF Core eşlemeleri, SQLite işlemleri, model eğitimi ve ML.NET tahmin uygulaması. |
+| **WinForms** | DevExpress ekranları, kullanıcı girdileri ve servislerin birleştirilmesi. |
+
+Servisler veri erişimi ve tahmin işlemlerini arayüzler üzerinden çağırır. Domain, DevExpress veya EF Core paketine bağımlı değildir.
+
+| OOP kavramı | Projedeki karşılığı |
+|---|---|
+| Kapsülleme | Domain özelliklerinde özel setter’lar; doğrulama yapan kurucular ve güncelleme metotları. |
+| Soyut sınıf ve kalıtım | [`MakineKayitPaneli`](src/ArizaBakimTakip.WinForms/Forms/MakineKayitPaneli.cs), ölçüm ve bakım panellerinin ortak davranışlarını toplar. |
+| Çok biçimlilik | `OlcumPaneli` ve `BakimPaneli`, `KayitlariYukleAsync` metodunu kendi kayıt türleri için `override` eder. |
+| Arayüzler | `IMakineServisi`, `IMakineDeposu`, `IAnalizServisi` ve `IArizaTahmincisi` gibi sözleşmeler. |
+| Generic yapılar | `List<T>`, `ICollection<T>`, `IReadOnlyList<T>` ve `BindingList<T>`. |
+| İstisna yönetimi | `IsKuraliException` ve `try/catch` ile doğrulama, ilişki ve teknik hataların ele alınması. |
 
 ## Veritabanı
 
-- Bir makinenin birden fazla ölçümü ve bakım kaydı olabilir.
-- Bir ölçümün birden fazla analiz sonucu olabilir.
-- Makine kodu benzersizdir. Baş/son boşluklar temizlenir; mevcut SQLite karşılaştırmasında büyük/küçük harf farklı kod sayılır.
-- İlişkili kayıtları olan üst kayıt doğrudan silinemez.
-- Bu ilk denemede şema `EnsureCreated` ile oluşturulur; mevcut dosyanın şema değişikliklerini otomatik uygulamaz.
-
-`NuGet.Config` yalnızca NuGet.org kaynağını kullanır; makineye özel DevExpress kurulum yolu içermez. Paketler `.packages` altında tutulur. Paketler, veritabanları, kişisel ayarlar ve lisans dosyaları Git'e eklenmez.
-
-## Akademik çalışma notu
-
-Kod taslağı, açıklama ve hata incelemesinde yapay zekâ yardımından yararlanılmaktadır. Kullanılan yardım ve veri kaynakları raporda belirtilecektir. Her aşama çalıştırılıp anlaşıldıktan sonra gerçek ilerlemeyi yansıtan commitlerle kaydedilecektir.
-
-## Kaynaklar
-
-- EF Core SQLite: https://learn.microsoft.com/ef/core/providers/sqlite/
-- İlk şema oluşturma: https://learn.microsoft.com/ef/core/managing-schemas/ensure-created
-- DevExpress tasarım desteği: https://docs.devexpress.com/WindowsForms/405090/net-net-core-support/create-net-app-with-design-time-support
-
-## ML.NET model eğitimi
-
-Visual Studio'da **tools → ArizaBakimTakip.ModelEgitimi** projesini başlangıç projesi seçip **Ctrl+F5** ile açın. Veri sayısı ve eğitim/test ayrımı göründükten sonra **Enter** eğitim başlatır.
-
-```powershell
-dotnet run --project tools/ArizaBakimTakip.ModelEgitimi
+```mermaid
+erDiagram
+    Makineler ||--o{ Olcumler : sahiptir
+    Makineler ||--o{ BakimKayitlari : sahiptir
+    Olcumler ||--o{ AnalizSonuclari : sahiptir
 ```
 
-Eğitim başarılı olursa `models/ariza-model.zip` ve `models/ariza-model.json` oluşur. JSON gerçek test metriklerini ve model sürümünü içerir. Aynı program daha sonra iki test ölçümünden analiz üretip ayrı SQLite dosyasına kaydeder. İlk eğitim 20 Aralık 2026’da tamamlandı. Doğruluk %98,40, precision %84,62, recall %64,71, F1 %73,33, ROC AUC 0.9670. 68 arızanın 44’ü yakalandı, 24’ü kaçırıldı. Ayrıntılar: [model sonuçları](docs/MODEL_SONUCLARI.md).
+Her alt kayıt tek bir üst kayda bağlıdır; bir üst kaydın hiç alt kaydı olmayabilir veya birden fazla alt kaydı olabilir. Makine kodu benzersizdir. Yabancı anahtarlar ve `Restrict` silme davranışı ilişkili kayıtları korur.
 
-Yalnızca CSV ve veri ayrımını kontrol etmek için `-- --kontrol`; daha önce kaydedilmiş modelle analiz akışını yeniden denemek için `-- --analiz-kontrol` kullanılabilir. Bunlar yeniden eğitim yapmaz.
+İlk şema `EnsureCreated` ile oluşturulur. Bu yöntem mevcut veritabanının şemasını yeni sınıf değişikliklerine göre otomatik güncellemez.
 
-Veri kümesi: [AI4I 2020, UCI](https://doi.org/10.24432/C5HS5C), CC BY 4.0. 10.000 sentetik kayıt içerir; kaynak ve kullanım notu [data/README.md](data/README.md) içinde. Sadece altı ölçüm girdisi kullanılır; kimlikler, hedef ve arıza alt türleri Features'a alınmaz. Rastgele test sonucu gerçek fabrikanın gelecekteki arızalarını veya arızaya kalan süreyi doğrulamaz.
+## Makine öğrenmesi
+
+Model, **ML.NET FastTree** ile bir ölçümde arıza bulunup bulunmadığını sınıflandırır. Girdiler: ürün tipi, hava sıcaklığı, işlem sıcaklığı, dönüş hızı, tork ve takım aşınması.
+
+**Veri:** UCI AI4I 2020 — 10.000 sentetik kayıt. Sınıfa göre tabakalı rastgele ayrımda **8.000 eğitim / 2.000 test** kaydı kullanılır; seed **42**’dir. Kimlikler ve arıza alt türleri özelliklere alınmaz; hedef sütunu girdilerden ayrı tutulur. Dönüşümler yalnız eğitim verisinde öğrenilir.
+
+| Test ölçütü | Sonuç |
+|---|---:|
+| Doğruluk | %98,40 |
+| Precision | %84,62 |
+| Recall | %64,71 |
+| F1 | %73,33 |
+| ROC AUC | 0,9670 |
+
+Model testteki **68 arızanın 44’ünü yakalamış, 24’ünü kaçırmıştır**. Arızasız kayıtlar çoğunlukta olduğundan yalnız doğruluk oranı yeterli değildir. Ham skor güven yüzdesi olarak yorumlanmaz. Bu sentetik veri testi, gerçek fabrika başarısını veya arızaya kalan süreyi kanıtlamaz.
+
+Ayrıntılar: [test sonuçları](docs/MODEL_SONUCLARI.md) · [model ve metrik dosyası](models/ariza-model.json) · [veri kaynağı ve CC BY 4.0 lisansı](data/README.md).
+
+<details>
+<summary>Modeli yeniden eğitme ve kayıtlı modeli kontrol etme</summary>
+
+```powershell
+# Enter ile eğitimi başlatır; model ve metrik dosyalarını yeniden oluşturur.
+dotnet run --project tools/ArizaBakimTakip.ModelEgitimi
+
+# Yeniden eğitim yapmadan mevcut modelle analiz kaydını kontrol eder.
+dotnet run --project tools/ArizaBakimTakip.ModelEgitimi -- --analiz-kontrol
+```
+
+Eğitim akışı: [model notları](docs/GUN3_MODEL.md).
+
+</details>
+
+## Doğrulama
+
+```powershell
+dotnet run --project tools/ArizaBakimTakip.KurulumKontrolu
+```
+
+Kontrol aracı, ayrı SQLite deneme dosyalarında **26 makine** ve **33 ölçüm/bakım** kontrolü çalıştırır. Kayıt/geri okuma, doğrulama hataları, güncelleme tutarlılığı ve bağlı kayıtları silme korumaları bu senaryolara dahildir. Deneme dosyaları uygulamanın kullanıcı veritabanından ayrıdır.
+
+Kayıtlı model için ayrıca kaydet/yükle sonrası tahmin tutarlılığı ve analiz sonuçlarının SQLite’a yazılıp geri okunması kontrol edilmiştir. Temel arayüz senaryosu ve yeniden açılışta kalıcılık kullanıcı tarafından denenmiştir; bütün düğmelerin ayrı ayrı canlı arayüz testi tamamlanmış sayılmaz. Ayrıntılı kayıtlar [ilerleme notlarında](docs/ILERLEME.md) bulunur.
+
+## Belgeler
+
+- [Görsel çalışma rehberi](docs/Calisma_Rehberi.html) — indirip tarayıcıda açılabilen, internetsiz öğrenme notları.
+- [Model sonuçları](docs/MODEL_SONUCLARI.md) — gerçek test metrikleri ve sınırlar.
+- [Model eğitimi](docs/GUN3_MODEL.md) — eğitim ve analiz akışının açıklaması.
+- [Geliştirme notları](docs/ILERLEME.md) — aşamalar ve doğrulama kayıtları.
+
+Bu README proje tanıtımı ve çalıştırma rehberidir. Föyün istediği **yazılı rapor ve canlı sunum ayrı teslimlerdir**.
+
+## Akademik çalışma ve kaynaklar
+
+**Geliştiren:** Nursena Karaduman · Fırat Üniversitesi
+
+Kod taslağı, açıklamalar ve hata incelemesinde yapay zekâ desteğinden yararlanılmıştır. Bu yardım ve kullanılan veri kaynakları yazılı raporda da belirtilecektir.
+
+API anahtarları, parolalar, kişisel lisans dosyaları, yerel veritabanları ve derleme çıktıları sürüm kontrolüne dahil edilmez.
+
+- [AI4I 2020 Predictive Maintenance Dataset — UCI](https://doi.org/10.24432/C5HS5C), CC BY 4.0.
+- [ML.NET belgeleri](https://learn.microsoft.com/dotnet/machine-learning/)
+- [EF Core SQLite](https://learn.microsoft.com/ef/core/providers/sqlite/)
+- [DevExpress WinForms](https://docs.devexpress.com/WindowsForms/)
