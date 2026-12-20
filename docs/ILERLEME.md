@@ -53,6 +53,23 @@
 
 ### Sıradaki adım
 
-ML.NET model eğitimi, değerlendirme ve ölçümden analiz sonucu üretme akışı.
+Bu aşamayı izleyen model eğitimi ve analiz akışı aşağıdaki ikinci aşamada tamamlandı.
 
-DevExpress ekranlarının veritabanına bağlanması ve model eğitimi henüz yapılmadı. DevExpress kullanım koşulları ayrı olarak netleştirilecek. GitHub deposu şu anda herkese açık.
+DevExpress ekranlarının veritabanına bağlanması henüz yapılmadı. Model eğitimi aşağıdaki ikinci aşamada tamamlandı. DevExpress kullanım koşulları ayrı olarak netleştirilecek. GitHub deposu şu anda herkese açık.
+
+## 3. Gün, ikinci aşama: ML.NET modeli ve analiz akışı
+
+- Kullanıcının önceki ölçüm/bakım commit ve push işlemi doğrulandı: 0d09936.
+- UCI AI4I 2020 CSV indirildi; 10.000 kayıt, 339 arızalı / 9.661 arızasız etiket doğrulandı. Kaynak/lisans notu eklendi.
+- ML.NET ve FastTree 6.0.0 paketleri seçildi. Altı girdi, tabakalı %80/%20 ayrım ve seed 42 eğitim akışı yazıldı.
+- ModelEgitimi konsol projesi tools bölümüne eklendi. Kullanıcı Ctrl+F5 ile çalıştırıp Enter’a basarak ilk eğitimi başlattı.
+- AnalizServisi, IArizaTahmincisi ve AnalizDeposu ile ölçüm → model → SQLite yolu hazırlandı.
+- İlk eğitim tamamlandı; model ZIP’i, JSON sürüm/sonuç raporu ve analiz kayıtlarının geri okunması doğrulandı.
+- Doğruluk %98,40, precision %84,62, recall %64,71, F1 %73,33, ROC AUC 0.9670.
+- Testte 44 doğru arıza, 24 kaçırılan arıza, 8 yanlış alarm ve 1924 doğru arızasız karar var.
+- 10 örnekte kaydet/yükle sonrası karar ve skor aynı; iki ölçümde gerçek model → analiz → SQLite akışı başarılı.
+
+### Kalan aşamalar
+
+1. DevExpress ekranlarını servisler, SQLite ve eğitilmiş modele bağlamak.
+2. Son kontroller, rapor/sunum hazırlığı ve teslim paketi.

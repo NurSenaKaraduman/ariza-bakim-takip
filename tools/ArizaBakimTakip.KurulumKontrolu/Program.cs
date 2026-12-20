@@ -64,7 +64,7 @@ try
     Console.WriteLine($"Tablolar: {string.Join(", ", tablolar)}");
     Console.WriteLine($"Geri okunan makine: {kayit.Id} | {kayit.Kod} | {kayit.Ad}");
     Console.WriteLine($"Makineye bağlı ölçüm: {kayit.Olcumler.Count}; bakım: {kayit.BakimKayitlari.Count}");
-    Console.WriteLine($"Analiz tablosu hazır; model henüz eklenmedi. Analiz sayısı: {await okumaContext.AnalizSonuclari.CountAsync()}");
+    Console.WriteLine($"Bu bağlantı denemesinde tahmin çalıştırılmaz. Analiz sayısı: {await okumaContext.AnalizSonuclari.CountAsync()}");
     Console.WriteLine($"Veritabanı dosyası: {dosyaYolu}");
     Console.WriteLine("SQLite bağlantısı, kayıt ve geri okuma başarılı.");
     await CrudKontrolu.CalistirAsync();

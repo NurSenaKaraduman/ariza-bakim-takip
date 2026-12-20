@@ -14,13 +14,13 @@
 <div class="eyebrow">Kısa çalışma rehberi · 20 Aralık 2026</div>
 <h1>Makine Öğrenmesi Destekli<br>Arıza Analizi ve Bakım Takip Sistemi</h1>
 <p class="muted">Bugüne kadar yaptığımız bölümün mimarisi. 30 Aralık sunumuna hazırlanırken hızlıca tekrar etmek için.</p>
-<div class="notice"><strong>Şu an:</strong> İlk DevExpress ekranı, SQLite bağlantısı ve makine/ölçüm/bakım servisleri çalışıyor. Ekranın veritabanı bağlantısı ve makine öğrenmesi modeli henüz eklenmedi.</div>
+<div class="notice"><strong>Şu an:</strong> İlk DevExpress ekranı, SQLite bağlantısı ve makine/ölçüm/bakım servisleri çalışıyor. ML.NET modeli eğitildi ve analizler veritabanına kaydedilebiliyor. Ekranın servis/veritabanı/model bağlantısı sonraki aşama.</div>
 </header>
 <nav aria-label="İçindekiler"><a href="#mimari">Mimari</a><a href="#tablolar">Tablolar</a><a href="#akis">Kayıt akışı</a><a href="#oop">OOP</a><a href="#sunum">Sunum</a></nav>
 
 <section id="mimari">
 <div class="eyebrow">01 · Büyük resim</div><h2>Hangi bölüm ne yapıyor?</h2>
-<p>Bir <strong>çözüm</strong> (<code>.sln</code>), birden fazla projeyi Visual Studio’da birlikte açar. Bizim çözümümüzde artık beş proje var; Application ikinci aşamada eklendi.</p>
+<p>Bir <strong>çözüm</strong> (<code>.sln</code>), birden fazla projeyi Visual Studio’da birlikte açar. Çözümde artık altı proje var: dört uygulama katmanı ve iki konsol aracı. ModelEgitimi yeni eğitim aracımız.</p>
 <div class="box" style="margin-bottom:16px"><h3>Application — iş kuralları</h3><p><code>MakineServisi</code>, makine ekleme/listeleme/güncelleme/silme işlemlerini yönetir. Tekrarlanan kodu ve bağlı kayıt varken silmeyi engeller. <code>IMakineDeposu</code> veriye erişmek için gereken işlemleri tanımlar; EF Core kodu içermez.</p></div>
 <div class="grid">
 <div class="box"><h3>Domain — kavramlarımız</h3><p>Makine, ölçüm, bakım ve analiz sınıfları burada. Nesne oluşturulurken boş metin, geçersiz kimlik ve sayı kontrollerini yapar.</p><small>Örnek dosya: <code>Entities/Makine.cs</code></small></div>
@@ -54,7 +54,7 @@
 <tr><td><code>Makine</code></td><td>Makinenin kodu, adı ve ekipman modeli.</td></tr>
 <tr><td><code>Olcum</code></td><td>Makine kimliği, ürün tipi, sıcaklıklar (Kelvin), devir (rpm), tork (Nm) ve aşınma (dakika).</td></tr>
 <tr><td><code>BakimKaydi</code></td><td>Makine kimliği, bakım tarihi, açıklaması ve tamamlanma durumu.</td></tr>
-<tr><td><code>AnalizSonucu</code></td><td>Ölçüm kimliği, arıza var/yok kararı, ham skor ve ML modelinin sürümü. Henüz sonuç üretilmedi.</td></tr>
+<tr><td><code>AnalizSonucu</code></td><td>Ölçüm kimliği, arıza var/yok kararı, ham skor ve ML modelinin sürümü. Eğitilmiş modelden sonuç üretilip deneme veritabanına kaydedildi.</td></tr>
 </tbody></table></div>
 <p><strong>Örnek:</strong> Makine <code>Id = 1</code> ise ona ait üç ölçümün de <code>MakineId</code> değeri 1 olabilir. Ölçümlerin kendi <code>Id</code> değerleri farklı olur.</p>
 <p class="muted">Makine kodu tekrar edemez. Olmayan makineye bağlı ölçüm kaydedilemez. Bağlı ölçüm veya bakımı olan makinenin doğrudan silinmesi <code>Restrict</code> ile engellenir.</p>
@@ -76,7 +76,7 @@
 context.Makineler.<span class="method">Add</span>(makine);
 <span class="kw">await</span> context.<span class="method">SaveChangesAsync</span>();</code></pre>
 <ol><li><code>new</code>: Geçerli değerlerle bellekte bir nesne oluşturur.</li><li><code>Add</code>: EF Core’a bu nesnenin ekleneceğini bildirir.</li><li><code>SaveChangesAsync</code>: Değişiklikleri veritabanına yazar.</li></ol>
-<div class="notice"><strong>Senin çalıştırdığın kontrol başarılıydı.</strong> Bir makine, bir ölçüm ve bir bakım kaydı geri okundu. Analiz sayısının 0 olması normal; model henüz eklenmedi. “0 koduyla çıkış yaptı” da programın hatasız bittiğini gösterir.</div>
+<div class="notice"><strong>Senin çalıştırdığın kontrol başarılıydı.</strong> Bir makine, bir ölçüm ve bir bakım kaydı geri okundu. Bu ilk bağlantı denemesinde analiz çalıştırılmadığı için sayı 0. Ayrı model programı gerçek analizleri kendi deneme dosyasına kaydeder. “0 koduyla çıkış yaptı” da programın hatasız bittiğini gösterir.</div>
 <p class="muted">Not: <code>EnsureCreated</code>, var olan veritabanının şemasını yeni sınıf değişikliklerine göre otomatik güncellemez. Veritabanının tam konumu konsol çıktısında yazıyor; çalışma klasörüne göre değişebilir.</p>
 </section>
 
@@ -92,6 +92,13 @@ context.Makineler.<span class="method">Add</span>(makine);
 <p><strong>OlcumServisi → IOlcumDeposu → OlcumDeposu → SQLite</strong><br>Makine var mı ve ölçüm girdileri geçerli mi kontrol edilir; sonra ölçüm kaydedilir. Liste belirli makineye göre süzülebilir. Analiz sonucu olan ölçüm silinemez. Yeni değer için yeni ölçüm oluşturulur.</p>
 <p><strong>BakimServisi → IBakimDeposu → BakimDeposu → SQLite</strong><br>Bakım eklenir; tarihi, açıklaması ve tamamlanma durumu güncellenebilir. Güncellemede kendi kimliği ve bağlı olduğu makine korunur.</p>
 <p class="muted">BakimKaydi.BilgileriGuncelle bütün alanları önce doğrular. Hata varsa nesne yarım değişmez. Yeni tablolar eklemedik; mevcut ilişkileri kullanıyoruz. 33 yeni kontrol geçti.</p>
+</section>
+<section id="model">
+<div class="eyebrow">3. gün · Model eğitimini sen başlat</div><h2>Ölçümlerden arıza sınıflandırması</h2>
+<p>ModelEgitimi projesini başlangıç projesi seç → Ctrl+F5 → veri ayrımını incele → Enter. Eğitimi gerçekten başlatan satır: <code>var model = pipeline.Fit(egitimData);</code></p>
+<p>10.000 sentetik AI4I kaydının 8.000'i eğitim, 2.000'i test için ayrılır. Altı girdi kullanılır; arıza var/yok hedefi ayrı tutulur. Ürün tipi sayısal vektöre çevrilir. Dönüşümler yalnızca eğitim verisinde öğrenilir.</p>
+<p><strong>Eğitim → ayrı testte F1/recall ölçümü → ZIP modelini kaydet → AnalizServisi ile ölçümü değerlendir → SQLite'a sonuç yaz.</strong></p>
+<p class="muted">İlk eğitim tamamlandı. F1 %73,33, recall %64,71; 68 arızanın 44’ü yakalandı, 24’ü kaçırıldı. Ham skor güven yüzdesi değildir; bu çalışma arızaya kalan süreyi tahmin etmez.</p>
 </section>
 <section id="oop">
 <div class="eyebrow">04 · Dersle bağlantısı</div><h2>OOP bizim kodda nerede?</h2>
@@ -114,7 +121,7 @@ context.Makineler.<span class="method">Add</span>(makine);
 <details><summary>Kaydın gerçekten saklandığını nasıl anladın?</summary><p>Yazma context’i kapandıktan sonra yeni bir context ile aynı dosyadan makine ve ilişkileri okundu. Aynı dosyada tekrar çalıştırınca örnek yeniden eklenmiyor.</p></details>
 <details><summary>Bir makineye birden fazla ölçüm nasıl bağlanıyor?</summary><p>Her ölçüm kendi Id değerini taşır. Aynı makineye ait ölçümlerin MakineId alanı aynı Makine.Id değerine işaret eder. Bu bire çok ilişkidir.</p></details>
 <details><summary>İlk ekrandaki yenile düğmesi ne yapıyor?</summary><p>MainForm.Designer.cs içindeki Click bağlantısı, MainForm.cs içindeki olay metodunu çağırır. Metot OrnekleriYukle’yi çalıştırır ve bellekteki üç örnek yeniden oluşturulur. Henüz veritabanından listeleme yapmaz.</p></details>
-<details><summary>Yapay zekâ kısmı şu anda ne durumda?</summary><p>Ölçüm ve analiz sonucu sınıfları hazır. Model eğitimi ve tahmin kodu henüz yok. AnalizSonucu.Skor ham skor için ayrıldı; kendiliğinden güven yüzdesi anlamına gelmez.</p></details>
+<details><summary>Yapay zekâ kısmı şu anda ne durumda?</summary><p>FastTree modeli eğitildi. AnalizServisi ölçümü okuyup modelden tahmin üretiyor; karar, skor ve model sürümü SQLite’a kaydediliyor. Ekrana bağlama sıradaki aşama. AnalizSonucu.Skor ham skor için ayrıldı; kendiliğinden güven yüzdesi anlamına gelmez.</p></details>
 <div class="box" style="margin-top:22px"><h3>Dosyaları hangi sırayla okuyayım?</h3><p><code>Makine.cs → Olcum.cs / BakimKaydi.cs / AnalizSonucu.cs → GirdiKontrolu.cs → ArizaBakimDbContext.cs → VeritabaniBaglantisi.cs → KurulumKontrolu/Program.cs</code></p><small>İlk ekran için: WinForms/Program.cs → MainForm.cs → MainForm.Designer.cs.</small></div>
 </section>
 <footer>Güncel sürüm · 1–3. gün: sınıflar, SQLite ve servisler · 20 Aralık 2026.<br>Proje ilerledikçe bu rehber güncellenecek. Tek dosyadır; internet bağlantısı gerektirmez.</footer>

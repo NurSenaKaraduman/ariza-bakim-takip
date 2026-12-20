@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArizaBakimTakip.KurulumKont
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArizaBakimTakip.Application", "src\ArizaBakimTakip.Application\ArizaBakimTakip.Application.csproj", "{124C2785-658C-4EAC-8E52-5C45A0BFE1CE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArizaBakimTakip.ModelEgitimi", "tools\ArizaBakimTakip.ModelEgitimi\ArizaBakimTakip.ModelEgitimi.csproj", "{83C78490-6291-49C3-94C6-18234BFE901A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -87,11 +89,24 @@ Global
 		{124C2785-658C-4EAC-8E52-5C45A0BFE1CE}.Release|x64.Build.0 = Release|Any CPU
 		{124C2785-658C-4EAC-8E52-5C45A0BFE1CE}.Release|x86.ActiveCfg = Release|Any CPU
 		{124C2785-658C-4EAC-8E52-5C45A0BFE1CE}.Release|x86.Build.0 = Release|Any CPU
+		{83C78490-6291-49C3-94C6-18234BFE901A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{83C78490-6291-49C3-94C6-18234BFE901A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{83C78490-6291-49C3-94C6-18234BFE901A}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{83C78490-6291-49C3-94C6-18234BFE901A}.Debug|x64.Build.0 = Debug|Any CPU
+		{83C78490-6291-49C3-94C6-18234BFE901A}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{83C78490-6291-49C3-94C6-18234BFE901A}.Debug|x86.Build.0 = Debug|Any CPU
+		{83C78490-6291-49C3-94C6-18234BFE901A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{83C78490-6291-49C3-94C6-18234BFE901A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{83C78490-6291-49C3-94C6-18234BFE901A}.Release|x64.ActiveCfg = Release|Any CPU
+		{83C78490-6291-49C3-94C6-18234BFE901A}.Release|x64.Build.0 = Release|Any CPU
+		{83C78490-6291-49C3-94C6-18234BFE901A}.Release|x86.ActiveCfg = Release|Any CPU
+		{83C78490-6291-49C3-94C6-18234BFE901A}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
+		{83C78490-6291-49C3-94C6-18234BFE901A} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
 		{124C2785-658C-4EAC-8E52-5C45A0BFE1CE} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{65AFA3E0-08D6-4E56-BC55-ED7BDEA7A324} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{D9BCE5C3-AAD0-4D63-A38C-95272E2E5FFF} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
