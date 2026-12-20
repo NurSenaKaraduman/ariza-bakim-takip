@@ -87,7 +87,7 @@ Bir çözüm, uzantısı `.sln` olan ve projeleri bir arada açan Visual Studio 
 4. Menüden **Başlangıç Projesi Olarak Ayarla** seçeneğine bas.
 5. Üstteki yeşil çalıştırma okunun yanında kontrol projesinin adı görünmeli. `ArizaBakimTakip.Domain` seçili kalmamalı; Domain çalıştırılabilir uygulama değildir.
 6. **Ctrl+F5** tuşlarına bas: Ctrl tuşunu basılı tutarken F5'e bir kez bas, sonra bırak.
-7. Açılan konsol penceresinde çıktıların görünmesini bekle. İkinci aşama da eklendiğinden son satır artık **SONUÇ: SQLite bağlantısı ve makine CRUD kontrolleri başarılı.** olur.
+7. Açılan konsol penceresinde çıktıların görünmesini bekle. İkinci aşama da eklendiğinden son satır artık **SONUÇ: SQLite, makine, ölçüm ve bakım kontrolleri başarılı.** olur.
 
 Alternatif olarak proje klasöründe komut satırından:
 
@@ -109,4 +109,4 @@ Temel sınıflar ve SQLite veri modeli eklendi
 
 ## Bu oturumun sınırı
 
-Veritabanı bağlantısı ve ilk kalıcı örnek kayıtlar hazırdır. Bu ilk aşamadan sonra makine CRUD servisi eklendi; ayrıntısı ikinci aşama notlarında. Ölçüm/bakım servisleri, ekran bağlantıları ve model eğitimi henüz yapılmadı.
+Veritabanı bağlantısı ve ilk kalıcı örnek kayıtlar hazırdır. Bu ilk aşamadan sonra makine CRUD servisi eklendi; ayrıntısı ikinci aşama notlarında. Ölçüm/bakım servisleri daha sonra 3. gün aşamasında eklendi; bkz. [3. gün notları](GUN3_OLCUM_BAKIM.md). Ekran bağlantıları ve model eğitimi henüz yapılmadı.

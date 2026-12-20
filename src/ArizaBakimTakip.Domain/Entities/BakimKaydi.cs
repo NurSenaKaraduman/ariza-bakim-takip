@@ -15,10 +15,17 @@ public sealed class BakimKaydi
     public BakimKaydi(int makineId, DateTime bakimTarihi, string aciklama, bool tamamlandi = false)
     {
         MakineId = GirdiKontrolu.Kimlik(makineId, nameof(makineId));
+        BilgileriGuncelle(bakimTarihi, aciklama, tamamlandi);
+    }
+
+    public void BilgileriGuncelle(DateTime bakimTarihi, string aciklama, bool tamamlandi)
+    {
         if (bakimTarihi == default)
             throw new ArgumentException("Bakım tarihi girilmelidir.", nameof(bakimTarihi));
+        var temizAciklama = GirdiKontrolu.Metin(aciklama, nameof(aciklama), 1000);
+
         BakimTarihi = bakimTarihi;
-        Aciklama = GirdiKontrolu.Metin(aciklama, nameof(aciklama), 1000);
+        Aciklama = temizAciklama;
         Tamamlandi = tamamlandi;
     }
 }

@@ -68,7 +68,8 @@ try
     Console.WriteLine($"Veritabanı dosyası: {dosyaYolu}");
     Console.WriteLine("SQLite bağlantısı, kayıt ve geri okuma başarılı.");
     await CrudKontrolu.CalistirAsync();
-    Console.WriteLine("SONUÇ: SQLite bağlantısı ve makine CRUD kontrolleri başarılı.");
+    await OlcumBakimKontrolu.CalistirAsync();
+    Console.WriteLine("SONUÇ: SQLite, makine, ölçüm ve bakım kontrolleri başarılı.");
     return 0;
 }
 catch (Exception hata)

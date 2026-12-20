@@ -38,8 +38,21 @@
 - Gerçek SQLite deneme dosyasında 26 CRUD/iş kuralı kontrolü geçti. Denemeler her çalıştırmada ayrı bir dosya kullanıyor.
 - Kısa HTML rehber mevcut mimariye göre güncellendi.
 
+## 3. Gün: Ölçüm ve bakım servisleri — 20 Aralık 2026
+
+- OlcumServisi ve BakimServisi; depo/servis arayüzleri ve EF Core uygulamaları eklendi.
+- Ölçüm ekleme, getirme, makineye göre listeleme ve analizi yoksa silme çalışıyor.
+- Ölçümler tarihsel kayıt olarak korunuyor; değer değiştirme metodu eklenmedi.
+- Bakım ekleme, listeleme, güncelleme, tamamlanma durumunu değiştirme ve silme çalışıyor.
+- Olmayan makineye kayıt, geçersiz ölçüm girdileri ve eksik bakım alanları reddediliyor.
+- Bakım alanları birlikte doğrulanıyor; hatalı girişte nesne yarım değişmiyor.
+- İlişkiler ve şema değiştirilmedi; yeni tablo veya paket eklenmedi.
+- Domain, Application, Infrastructure ve kontrol projesi 0 hata, 0 uyarıyla derlendi.
+- Önceki 26 makine kontrolü ve yeni 33 ölçüm/bakım kontrolü geçti.
+- Analiz silme koruması yalnızca ayrı test dosyasında temsili bir AnalizSonucu ile denendi; bu model eğitimi veya gerçek tahmin değildir.
+
 ### Sıradaki adım
 
-Ölçüm ve bakım işlemlerinin servisleri, ardından model eğitimi ve analiz akışı.
+ML.NET model eğitimi, değerlendirme ve ölçümden analiz sonucu üretme akışı.
 
 DevExpress ekranlarının veritabanına bağlanması ve model eğitimi henüz yapılmadı. DevExpress kullanım koşulları ayrı olarak netleştirilecek. GitHub deposu şu anda herkese açık.

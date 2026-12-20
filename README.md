@@ -4,9 +4,9 @@ Nesne Tabanlı Programlama dersi için geliştirilen bireysel Windows Forms dön
 
 ## Mevcut durum
 
-2. gün çalışmasında SQLite bağlantısı ve dört ilişkili tablo eklendi. Ardından Application katmanı ve makine ekleme, listeleme, güncelleme, silme (CRUD) servisleri hazırlandı. Kontrol programı hem kayıtların kalıcılığını hem de 26 CRUD/iş kuralı kontrolünü doğruluyor.
+2. gün çalışmasında SQLite bağlantısı ve dört ilişkili tablo eklendi. Ardından Application katmanı ve makine ekleme, listeleme, güncelleme, silme (CRUD) servisleri hazırlandı. 3. gün çalışmasında ölçüm ve bakım servisleri de eklendi. Kontrol programı kalıcılığı, 26 makine kontrolünü ve 33 ölçüm/bakım kontrolünü doğruluyor.
 
-WinForms ekranı hâlâ ilk günün bellekteki üç örnek makinesini gösteriyor; henüz veritabanına bağlı değil. Makine CRUD işlemleri servis üzerinden çalışıyor. Ölçüm/bakım servisleri, model eğitimi ve ekran entegrasyonu sonraki adımlar.
+WinForms ekranı hâlâ ilk günün bellekteki üç örnek makinesini gösteriyor; henüz veritabanına bağlı değil. Makine CRUD işlemleri servis üzerinden çalışıyor. Ölçüm ekleme/listeleme/silme ve bakım CRUD işlemleri de servis üzerinden çalışıyor. Model eğitimi ve ekran entegrasyonu sonraki adımlar.
 
 ## Gereksinimler
 
@@ -16,7 +16,7 @@ WinForms ekranı hâlâ ilk günün bellekteki üç örnek makinesini gösteriyo
 
 Veritabanı kontrol projesi DevExpress'e bağlı değildir.
 
-## 2. gün: Veritabanı kontrolünü çalıştırma
+## Veritabanı ve servis kontrollerini çalıştırma
 
 Proje klasöründe:
 
@@ -40,19 +40,22 @@ dotnet run --project tools/ArizaBakimTakip.KurulumKontrolu -- artifacts/deneme/b
 ```text
 src/
   ArizaBakimTakip.Domain/          Makine, Olcum, BakimKaydi, AnalizSonucu
-  ArizaBakimTakip.Application/     Makine servisi, arayüzler ve iş kuralları
-  ArizaBakimTakip.Infrastructure/  EF Core, SQLite ve MakineDeposu
+  ArizaBakimTakip.Application/     Makine, ölçüm ve bakım servisleri/arayüzleri
+  ArizaBakimTakip.Infrastructure/  EF Core, SQLite ve veri erişim sınıfları
   ArizaBakimTakip.WinForms/        İlk DevExpress ekranı
 tools/
-  ArizaBakimTakip.KurulumKontrolu/ Bağlantı ve makine CRUD kontrolleri
+  ArizaBakimTakip.KurulumKontrolu/ Bağlantı, makine, ölçüm ve bakım kontrolleri
 docs/
   GUN2.md                        İlk aşama: sınıflar ve ilişkiler
   GUN2_IS_MANTIGI.md              İkinci aşama: makine CRUD ve servisler
+  GUN3_OLCUM_BAKIM.md             Ölçüm ve bakım işlemleri
   Calisma_Rehberi.html            Tarayıcıda açılan kısa mimari rehber
   ILERLEME.md                     Tamamlanan işler ve doğrulamalar
 ```
 
 Application, `IMakineDeposu` arayüzüne bağımlıdır. Infrastructure içindeki `MakineDeposu` bu arayüzü EF Core ile uygular. Kontrol programı bu parçaları birleştirir; WinForms bağlantısı henüz yapılmadı.
+
+Başarılı çalıştırmanın son satırı: **SONUÇ: SQLite, makine, ölçüm ve bakım kontrolleri başarılı.**
 
 ## Veritabanı
 

@@ -11,10 +11,10 @@
 </head>
 <body><main>
 <header>
-<div class="eyebrow">Kısa çalışma rehberi · 18 Aralık 2026</div>
+<div class="eyebrow">Kısa çalışma rehberi · 20 Aralık 2026</div>
 <h1>Makine Öğrenmesi Destekli<br>Arıza Analizi ve Bakım Takip Sistemi</h1>
 <p class="muted">Bugüne kadar yaptığımız bölümün mimarisi. 30 Aralık sunumuna hazırlanırken hızlıca tekrar etmek için.</p>
-<div class="notice"><strong>Şu an:</strong> İlk DevExpress ekranı, SQLite bağlantısı ve makine CRUD servisi çalışıyor. Ekranın veritabanı bağlantısı, ölçüm/bakım servisleri ve makine öğrenmesi modeli henüz eklenmedi.</div>
+<div class="notice"><strong>Şu an:</strong> İlk DevExpress ekranı, SQLite bağlantısı ve makine/ölçüm/bakım servisleri çalışıyor. Ekranın veritabanı bağlantısı ve makine öğrenmesi modeli henüz eklenmedi.</div>
 </header>
 <nav aria-label="İçindekiler"><a href="#mimari">Mimari</a><a href="#tablolar">Tablolar</a><a href="#akis">Kayıt akışı</a><a href="#oop">OOP</a><a href="#sunum">Sunum</a></nav>
 
@@ -26,7 +26,7 @@
 <div class="box"><h3>Domain — kavramlarımız</h3><p>Makine, ölçüm, bakım ve analiz sınıfları burada. Nesne oluşturulurken boş metin, geçersiz kimlik ve sayı kontrollerini yapar.</p><small>Örnek dosya: <code>Entities/Makine.cs</code></small></div>
 <div class="box"><h3>Infrastructure — veri erişimi</h3><p>EF Core ile sınıfların SQLite tablolarına karşılığını, ilişkileri ve bağlantı ayarlarını tanımlar.</p><small><code>Data/ArizaBakimDbContext.cs</code><br><code>Data/VeritabaniBaglantisi.cs</code></small></div>
 <div class="box"><h3>WinForms — kullanıcı ekranı</h3><p>DevExpress penceresi, tablo ve düğme burada. İlk günün üç örnek makinesini şimdilik bellekte gösterir.</p><small><code>Forms/MainForm.cs</code> davranışı,<br><code>MainForm.Designer.cs</code> kontrolleri tanımlar.</small></div>
-<div class="box"><h3>KurulumKontrolu — deneme aracı</h3><p>Bugün çalıştırdığın konsol programı. Ekrana ihtiyaç duymadan dosyaya kayıt ve geri okumayı, ardından 26 makine CRUD/iş kuralı kontrolünü çalıştırır.</p><small><code>tools/ArizaBakimTakip.KurulumKontrolu/Program.cs</code></small></div>
+<div class="box"><h3>KurulumKontrolu — deneme aracı</h3><p>Bugün çalıştırdığın konsol programı. Ekrana ihtiyaç duymadan kayıt ve geri okumayı, 26 makine ve 33 ölçüm/bakım kontrolünü çalıştırır.</p><small><code>tools/ArizaBakimTakip.KurulumKontrolu/Program.cs</code></small></div>
 </div>
 <h3 style="margin-top:24px">Mevcut bağlantılar</h3>
 <div class="grid">
@@ -84,8 +84,14 @@ context.Makineler.<span class="method">Add</span>(makine);
 <div class="eyebrow">İkinci aşama · Makine CRUD</div><h2>Servis üzerinden kayıt</h2>
 <p><strong>Kontrol programı → MakineServisi → IMakineDeposu → MakineDeposu → DbContext → SQLite</strong></p>
 <p>Örneğin servis önce geçerli bir Makine nesnesi oluşturur; kodun kullanılıp kullanılmadığını sorar. Uygunsa depo kaydı SQLite'a yazar. Güncellemede kimlik korunur; ölçüm veya bakım kaydı olan makine silinemez.</p>
-<p>Kontrol programı 26 denemeyi ayrı bir dosyada çalıştırır. Son satır: <code>SONUÇ: SQLite bağlantısı ve makine CRUD kontrolleri başarılı.</code></p>
-<p class="muted">Bu aşama yalnızca makine CRUD işlemleridir. Ekrana bağlama ve diğer kayıt türlerinin servisleri sonraki adımlardır.</p>
+<p>Kontrol programı 26 denemeyi ayrı bir dosyada çalıştırır. Son satır: <code>SONUÇ: SQLite, makine, ölçüm ve bakım kontrolleri başarılı.</code></p>
+<p class="muted">Bu bölüm makine CRUD akışını anlatıyor. Ölçüm ve bakım servisleri de aynı yapıyla eklendi; ekrana bağlama ve model sonraki adımlar.</p>
+</section>
+<section id="olcum-bakim">
+<div class="eyebrow">3. gün · Ölçüm ve bakım</div><h2>Makinenin kayıtlarını yönetiyoruz</h2>
+<p><strong>OlcumServisi → IOlcumDeposu → OlcumDeposu → SQLite</strong><br>Makine var mı ve ölçüm girdileri geçerli mi kontrol edilir; sonra ölçüm kaydedilir. Liste belirli makineye göre süzülebilir. Analiz sonucu olan ölçüm silinemez. Yeni değer için yeni ölçüm oluşturulur.</p>
+<p><strong>BakimServisi → IBakimDeposu → BakimDeposu → SQLite</strong><br>Bakım eklenir; tarihi, açıklaması ve tamamlanma durumu güncellenebilir. Güncellemede kendi kimliği ve bağlı olduğu makine korunur.</p>
+<p class="muted">BakimKaydi.BilgileriGuncelle bütün alanları önce doğrular. Hata varsa nesne yarım değişmez. Yeni tablolar eklemedik; mevcut ilişkileri kullanıyoruz. 33 yeni kontrol geçti.</p>
 </section>
 <section id="oop">
 <div class="eyebrow">04 · Dersle bağlantısı</div><h2>OOP bizim kodda nerede?</h2>
@@ -111,5 +117,5 @@ context.Makineler.<span class="method">Add</span>(makine);
 <details><summary>Yapay zekâ kısmı şu anda ne durumda?</summary><p>Ölçüm ve analiz sonucu sınıfları hazır. Model eğitimi ve tahmin kodu henüz yok. AnalizSonucu.Skor ham skor için ayrıldı; kendiliğinden güven yüzdesi anlamına gelmez.</p></details>
 <div class="box" style="margin-top:22px"><h3>Dosyaları hangi sırayla okuyayım?</h3><p><code>Makine.cs → Olcum.cs / BakimKaydi.cs / AnalizSonucu.cs → GirdiKontrolu.cs → ArizaBakimDbContext.cs → VeritabaniBaglantisi.cs → KurulumKontrolu/Program.cs</code></p><small>İlk ekran için: WinForms/Program.cs → MainForm.cs → MainForm.Designer.cs.</small></div>
 </section>
-<footer>Güncel sürüm · 1. gün ve 2. günün iki aşaması · 18 Aralık 2026.<br>Proje ilerledikçe bu rehber güncellenecek. Tek dosyadır; internet bağlantısı gerektirmez.</footer>
+<footer>Güncel sürüm · 1–3. gün: sınıflar, SQLite ve servisler · 20 Aralık 2026.<br>Proje ilerledikçe bu rehber güncellenecek. Tek dosyadır; internet bağlantısı gerektirmez.</footer>
 </main></body></html>

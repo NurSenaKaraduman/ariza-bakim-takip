@@ -68,7 +68,7 @@ Listeleme ve getirme `AsNoTracking` kullanır. Değişiklikler kendiliğinden ka
 2. Sağdaki Çözüm Gezgini'nde **tools → ArizaBakimTakip.KurulumKontrolu** proje adına sağ tıkla.
 3. **Başlangıç Projesi Olarak Ayarla** seç; ardından **Ctrl+F5** bas.
 4. İlk bağlantı kontrolünden sonra 26 CRUD/iş kuralı kontrolü çalışır.
-5. Son satır: **SONUÇ: SQLite bağlantısı ve makine CRUD kontrolleri başarılı.**
+5. Son satır: **SONUÇ: SQLite, makine, ölçüm ve bakım kontrolleri başarılı.**
 
 Kontroller her çalıştırmada `artifacts/crud-kontrol` altında yeni bir deneme dosyası kullanır. Önceki verileri silmez. Hata olması gereken denemeler, doğru hatayı aldığında `[BAŞARILI]` yazar.
 
@@ -80,6 +80,6 @@ Kontroller her çalıştırmada `artifacts/crud-kontrol` altında yeni bir denem
 
 Özetle: servis **işlemin uygunluğunu**, depo **veriyi nasıl okuyup yazacağını**, Domain **nesnenin geçerli değerlerini** yönetir.
 
-Bu aşamada yalnızca makine CRUD işlemleri eklendi. Ölçüm/bakım servisleri, model eğitimi ve ekran bağlantıları sonraki adımlar. Kodu çalıştırıp anladıktan sonra değişiklikler gerçek ilerlemeyi yansıtan commitlerle kaydedilir.
+Bu aşamada yalnızca makine CRUD işlemleri eklendi. Ölçüm/bakım servisleri daha sonra [3. gün aşamasında](GUN3_OLCUM_BAKIM.md) eklendi. Model eğitimi ve ekran bağlantıları sonraki adımlar. Kodu çalıştırıp anladıktan sonra değişiklikler gerçek ilerlemeyi yansıtan commitlerle kaydedilir.
 
 Teknik kaynaklar: [EF Core kayıt işlemleri](https://learn.microsoft.com/en-us/ef/core/saving/basic), [SQLite hata kodları](https://www.sqlite.org/rescode.html).
