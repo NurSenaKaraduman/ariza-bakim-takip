@@ -31,7 +31,7 @@ public static class ModelEgiticisi
 
         bildir("[3/6] Eğitim başladı: pipeline.Fit(egitimData). Test satırları eğitime verilmiyor...");
         var sure = Stopwatch.StartNew();
-        var model = pipeline.Fit(egitimData); // Modeli gerçekten eğiten satır budur.
+        var model = pipeline.Fit(egitimData); // Modeli gerçekten eğiten satır.
         bildir($"Eğitim tamamlandı: {sure.Elapsed.TotalSeconds:F1} saniye.");
         bildir("[4/6] Ayrılmış test verisinde değerlendirme yapılıyor...");
         var skorlar = model.Transform(testData);
