@@ -31,4 +31,4 @@ Konsoldaki ilk eğitim süresi yaklaşık 0,7 saniyeydi; süre bilgisayara göre
 - Ham skor güven yüzdesi değildir.
 - Veri ve model dosyalarının özetleri `models/ariza-model.json` içinde; model/rapor eşleşmesi yükleme sırasında denetlenir.
 
-Bu sonuç aynı sentetik dağılımdan rastgele ayrılmış teste aittir; gerçek fabrikanın gelecekteki başarısını veya arızaya kalan süreyi kanıtlamaz. Ekran entegrasyonu henüz yapılmadı.
+Bu sonuç aynı sentetik dağılımdan rastgele ayrılmış teste aittir; gerçek fabrikanın gelecekteki başarısını veya arızaya kalan süreyi kanıtlamaz. Kayıtlı model ölçüm ve analiz ekranına bağlandı. 20 Aralık 2026'da kullanıcı UDI 4762 test ölçümünü canlı ekranda analiz etti; **Arıza var** kararı ve **7,5017 ham skor** kaydedildi ve analiz geçmişinde gösterildi.

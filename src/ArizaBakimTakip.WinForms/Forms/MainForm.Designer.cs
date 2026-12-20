@@ -8,7 +8,10 @@ partial class MainForm
     private DevExpress.XtraEditors.PanelControl baslikPanel = null!;
     private DevExpress.XtraEditors.LabelControl baslikLabel = null!;
     private DevExpress.XtraEditors.LabelControl aciklamaLabel = null!;
-    private DevExpress.XtraEditors.SimpleButton ornekleriYenileButton = null!;
+    private DevExpress.XtraEditors.SimpleButton yenileButton = null!;
+    private DevExpress.XtraEditors.SimpleButton ekleButton = null!;
+    private DevExpress.XtraEditors.SimpleButton guncelleButton = null!;
+    private DevExpress.XtraEditors.SimpleButton silButton = null!;
     private DevExpress.XtraGrid.GridControl makinelerGrid = null!;
     private DevExpress.XtraGrid.Views.Grid.GridView makinelerView = null!;
     private DevExpress.XtraGrid.Columns.GridColumn idColumn = null!;
@@ -32,7 +35,10 @@ partial class MainForm
         baslikPanel = new DevExpress.XtraEditors.PanelControl();
         baslikLabel = new DevExpress.XtraEditors.LabelControl();
         aciklamaLabel = new DevExpress.XtraEditors.LabelControl();
-        ornekleriYenileButton = new DevExpress.XtraEditors.SimpleButton();
+        yenileButton = new DevExpress.XtraEditors.SimpleButton();
+        ekleButton = new DevExpress.XtraEditors.SimpleButton();
+        guncelleButton = new DevExpress.XtraEditors.SimpleButton();
+        silButton = new DevExpress.XtraEditors.SimpleButton();
         makinelerGrid = new DevExpress.XtraGrid.GridControl();
         makinelerView = new DevExpress.XtraGrid.Views.Grid.GridView();
         idColumn = new DevExpress.XtraGrid.Columns.GridColumn();
@@ -51,7 +57,10 @@ partial class MainForm
         baslikPanel.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
         baslikPanel.Controls.Add(baslikLabel);
         baslikPanel.Controls.Add(aciklamaLabel);
-        baslikPanel.Controls.Add(ornekleriYenileButton);
+        baslikPanel.Controls.Add(yenileButton);
+        baslikPanel.Controls.Add(ekleButton);
+        baslikPanel.Controls.Add(guncelleButton);
+        baslikPanel.Controls.Add(silButton);
         baslikPanel.Dock = DockStyle.Top;
         baslikPanel.Location = new Point(0, 0);
         baslikPanel.Name = "baslikPanel";
@@ -74,17 +83,47 @@ partial class MainForm
         aciklamaLabel.Name = "aciklamaLabel";
         aciklamaLabel.Size = new Size(410, 20);
         aciklamaLabel.TabIndex = 1;
-        aciklamaLabel.Text = "Arıza Analizi ve Bakım Takip Sistemi · İlk kurulum";
+        aciklamaLabel.Text = "Arıza Analizi ve Bakım Takip Sistemi";
         //
-        // ornekleriYenileButton
+        // yenileButton
         //
-        ornekleriYenileButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        ornekleriYenileButton.Location = new Point(852, 32);
-        ornekleriYenileButton.Name = "ornekleriYenileButton";
-        ornekleriYenileButton.Size = new Size(164, 40);
-        ornekleriYenileButton.TabIndex = 2;
-        ornekleriYenileButton.Text = "Örnekleri yenile";
-        ornekleriYenileButton.Click += OrnekleriYenileButton_Click;
+        yenileButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        yenileButton.Location = new Point(912, 32);
+        yenileButton.Name = "yenileButton";
+        yenileButton.Size = new Size(104, 40);
+        yenileButton.TabIndex = 5;
+        yenileButton.Text = "Yenile";
+        yenileButton.Click += YenileButton_Click;
+        //
+        // ekleButton
+        //
+        ekleButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        ekleButton.Location = new Point(576, 32);
+        ekleButton.Name = "ekleButton";
+        ekleButton.Size = new Size(104, 40);
+        ekleButton.TabIndex = 2;
+        ekleButton.Text = "Ekle";
+        ekleButton.Click += EkleButton_Click;
+        //
+        // guncelleButton
+        //
+        guncelleButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        guncelleButton.Location = new Point(688, 32);
+        guncelleButton.Name = "guncelleButton";
+        guncelleButton.Size = new Size(104, 40);
+        guncelleButton.TabIndex = 3;
+        guncelleButton.Text = "Düzenle";
+        guncelleButton.Click += GuncelleButton_Click;
+        //
+        // silButton
+        //
+        silButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        silButton.Location = new Point(800, 32);
+        silButton.Name = "silButton";
+        silButton.Size = new Size(104, 40);
+        silButton.TabIndex = 4;
+        silButton.Text = "Sil";
+        silButton.Click += SilButton_Click;
         //
         // makinelerGrid
         //
@@ -152,7 +191,7 @@ partial class MainForm
         durumLabel.Padding = new Padding(18, 0, 0, 0);
         durumLabel.Size = new Size(1040, 48);
         durumLabel.TabIndex = 2;
-        durumLabel.Text = "Kurulum denemesi · Örnek kayıtlar";
+        durumLabel.Text = "Makineler yükleniyor...";
         //
         // MainForm
         //

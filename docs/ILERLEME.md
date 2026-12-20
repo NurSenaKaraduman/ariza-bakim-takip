@@ -73,3 +73,22 @@ DevExpress ekranlarının veritabanına bağlanması henüz yapılmadı. Model e
 
 1. DevExpress ekranlarını servisler, SQLite ve eğitilmiş modele bağlamak.
 2. Son kontroller, rapor/sunum hazırlığı ve teslim paketi.
+
+## 20 Aralık 2026 — Makine ekranı entegrasyonu
+
+- Yeni bilgisayarda .NET 10, Visual Studio 2026 ve DevExpress 26.1.5 ile önceki 26 + 33 servis kontrolü ve kayıtlı model analizi tekrar başarılı oldu. Model yeniden eğitilmedi.
+- WinForms giriş noktası kalıcı kullanıcı veritabanını hazırlar ve mevcut `MakineServisi` ile `MakineDeposu` örneklerini birleştirir.
+- Bellekteki örnek liste yerine servis üzerinden listeleme; ekleme, düzenleme, silme onayı ve yenileme eklendi. Ekleme ve düzenleme aynı `MakineDuzenlemeForm` sınıfını kullanır.
+- Uygulama veritabanı `%LocalAppData%/ArizaBakimTakip/ariza-bakim.db`; konsol kontrol dosyaları ayrıdır.
+- Canlı arayüzde CRUD, kalıcılık ve uyarı mesajlarının kullanıcı tarafından doğrulanması gerekiyor. Ölçüm, bakım ve tahmin ekranları henüz eklenmedi.
+- DevExpress deneme anahtarı algılandı; DX1000 değerlendirme uyarısı sürüyor. Lisans anahtarı ve DevExpress derlenmiş paketleri repoya eklenmez.
+
+### Ölçüm, analiz ve bakım ekranları
+
+- `MainForm` üç DevExpress sekmesini birleştirir. `MakineKayitPaneli` ortak makine seçimi, tablo, yenileme ve hata yönetimini `OlcumPaneli` ile `BakimPaneli` için sağlar.
+- Ölçüm ekleme, makineye göre listeleme ve analizi yoksa silme; seçilen ölçüm için kayıtlı modelle analiz ve geçmişin gösterilmesi eklendi. Ham skor yüzde olarak sunulmaz.
+- Bakım ekleme, düzenleme, silme ve durum değiştirme arayüzden mevcut bakım servisini çağırır. Ortak `KayitGirisFormu` kayıt sırasında hata olursa formu kapatmaz.
+- Model ZIP ve JSON dosyaları derleme çıktısına kopyalanır, ilk kullanımda yüklenir ve hash/sürüm denetimi yapılır. Eğitim işlemi yeniden çalışmadı.
+- Tam çözüm derlendi: 0 hata, 1 DevExpress değerlendirme uyarısı. Model çıktı dosyasının SHA-256 değeri raporla aynı. 26 makine ve 33 ölçüm/bakım kontrolü ile kayıtlı modelden iki analiz yazma/okuma testi tekrar başarılı.
+- Canlı temel senaryo kullanıcı tarafından çalıştırıldı: `CNC-001` makinesi, AI4I UDI 4762 ölçümü ve periyodik bakım kaydı eklendi. Model kararı **Arıza var**, ham skor **7,5017**, model sürümü `ai4i-fasttree-20261220124947`. Bakım tamamlandı durumu elle seçildi. Kullanıcı uygulamayı kapatıp yeniden açtığında kayıtların korunduğunu doğruladı; analiz ve bakım ekran görüntüleri incelendi.
+- Durumu değiştir düğmesi ile tüm düzenleme/silme düğmelerinin canlı arayüz testi ayrı ayrı yapılmadı; ilgili servis kontrolleri başarılı. Rapor ve sunum daha sonra kullanıcının kendi bilgisayarında hazırlanacak.

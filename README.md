@@ -6,7 +6,7 @@ Nesne Tabanlı Programlama dersi için geliştirilen bireysel Windows Forms dön
 
 2. gün çalışmasında SQLite bağlantısı ve dört ilişkili tablo eklendi. Ardından Application katmanı ve makine ekleme, listeleme, güncelleme, silme (CRUD) servisleri hazırlandı. 3. gün çalışmasında ölçüm ve bakım servisleri de eklendi. Kontrol programı kalıcılığı, 26 makine kontrolünü ve 33 ölçüm/bakım kontrolünü doğruluyor.
 
-WinForms ekranı hâlâ ilk günün bellekteki üç örnek makinesini gösteriyor; henüz veritabanına bağlı değil. Makine CRUD işlemleri servis üzerinden çalışıyor. Ölçüm ekleme/listeleme/silme ve bakım CRUD işlemleri de servis üzerinden çalışıyor. ModelEgitimi projesi ve analiz servis akışı hazırlandı. İlk model eğitimi kullanıcı tarafından başlatılıp tamamlandı; model kaydetme/yükleme ve analiz sonuçlarının SQLite’a yazılması doğrulandı. Ekran entegrasyonu sonraki adım.
+WinForms uygulamasında makine yönetimi, ölçüm ve analiz, bakım kayıtları olmak üzere üç sekme bulunur. Makine CRUD, ölçüm ekleme/listeleme/silme, kayıtlı modelle analiz ve analiz geçmişi ile bakım CRUD ve tamamlanma durumu servis katmanına bağlandı. Analizi bulunan ölçümler ve bağlı kaydı bulunan makineler korunur. İlk model eğitimi kullanıcı tarafından başlatılıp tamamlandı; model kaydetme/yükleme ve analiz sonuçlarının SQLite'a yazılması doğrulandı. 20 Aralık 2026'da kullanıcı temel ekleme, analiz ve bakım senaryosunu uygulama üzerinden çalıştırdı; kayıtlar yeniden açılışta korundu. Ayrıntılı iş kuralı kontrolleri konsol testleriyle doğrulandı.
 
 ## Gereksinimler
 
@@ -15,6 +15,22 @@ WinForms ekranı hâlâ ilk günün bellekteki üç örnek makinesini gösteriyo
 - DevExpress WinForms 26.1.5 ve uygun kullanım hakkı: DevExpress ekranları için.
 
 Veritabanı kontrol projesi DevExpress'e bağlı değildir.
+
+## Masaüstü uygulamasını çalıştırma
+
+`ArizaBakimTakip.sln` dosyasını açın, `ArizaBakimTakip.WinForms` projesini başlangıç projesi olarak seçin ve Ctrl+F5 ile çalıştırın. Uygulama ilk açılışta `%LocalAppData%/ArizaBakimTakip/ariza-bakim.db` dosyasında şemayı oluşturur; örnek makineleri otomatik eklemez. Kullanıcı kayıtları aynı Windows hesabında uygulama yeniden açıldığında aynı dosyadan okunur. Bu dosya konsol kontrol veritabanlarından ayrıdır ve Git'e eklenmez.
+
+Eğitilmiş model ve JSON raporu derleme çıktısındaki `models` klasörüne kopyalanır. Model ilk analizde yüklenir ve bütünlüğü denetlenir; tekrar eğitim gerekmez. DevExpress paketlerinin kullanımı için geçerli lisans/deneme koşulları uygulanır; lisans anahtarı veya derlenmiş DevExpress kitaplıkları paylaşılmaz.
+
+### Temel demo senaryosu
+
+1. Makine yönetiminde `CNC-001`, `CNC Freze`, `Model A` bilgileriyle makine ekleyin, düzenleyin ve yenileyin.
+2. Ölçüm ve analiz sekmesinden makineyi seçin ve aşağıdaki AI4I 2020 test örneğini girin. Ardından kaydı seçerek **Modelle analiz et** düğmesini kullanın.
+3. Analiz geçmişinde model kararını, ham skoru ve model sürümünü kontrol edin. Ham skor güven yüzdesi değildir.
+4. Bakım kayıtlarında makineyi seçin, bakım ekleyin, güncelleyin ve tamamlanma durumunu değiştirin.
+5. Uygulamayı kapatıp açın; kayıtları ve analiz geçmişini yeniden görün. Bağlı kaydı olan makinenin veya analizi bulunan ölçümün silinemediğini doğrulayın.
+
+AI4I 2020 veri kümesinden UDI 4762 test örneği (arıza etiketi 1): ürün tipi `H`, hava `303,7 K`, işlem `311,9 K`, devir `1332 rpm`, tork `52,7 Nm`, aşınma `66 dk`. İlk model kontrolünde karar arıza var, ham skor yaklaşık 7,5017 idi. Bu sentetik test örneği gerçek bir fabrikada performans garantisi değildir. Kaynak ve lisans: [data/README.md](data/README.md).
 
 ## Veritabanı ve servis kontrollerini çalıştırma
 
@@ -40,9 +56,9 @@ dotnet run --project tools/ArizaBakimTakip.KurulumKontrolu -- artifacts/deneme/b
 ```text
 src/
   ArizaBakimTakip.Domain/          Makine, Olcum, BakimKaydi, AnalizSonucu
-  ArizaBakimTakip.Application/     Makine, ölçüm ve bakım servisleri/arayüzleri
+  ArizaBakimTakip.Application/     Makine, ölçüm, bakım ve analiz servisleri/arayüzleri
   ArizaBakimTakip.Infrastructure/  EF Core, SQLite ve veri erişim sınıfları
-  ArizaBakimTakip.WinForms/        İlk DevExpress ekranı
+  ArizaBakimTakip.WinForms/        DevExpress makine, ölçüm/analiz ve bakım ekranları
 tools/
   ArizaBakimTakip.KurulumKontrolu/ Bağlantı, makine, ölçüm ve bakım kontrolleri
   ArizaBakimTakip.ModelEgitimi/    Eğitim, değerlendirme ve analiz kaydı
@@ -55,7 +71,7 @@ docs/
   ILERLEME.md                     Tamamlanan işler ve doğrulamalar
 ```
 
-Application, `IMakineDeposu` arayüzüne bağımlıdır. Infrastructure içindeki `MakineDeposu` bu arayüzü EF Core ile uygular. Kontrol programı bu parçaları birleştirir; WinForms bağlantısı henüz yapılmadı.
+Application, `IMakineDeposu` arayüzüne bağımlıdır. Infrastructure içindeki `MakineDeposu` bu arayüzü EF Core ile uygular. Kontrol programı ve WinForms giriş noktası bu parçaları birleştirir; `MainForm` makine işlemlerini doğrudan EF Core yerine `IMakineServisi` üzerinden çağırır.
 
 Başarılı çalıştırmanın son satırı: **SONUÇ: SQLite, makine, ölçüm ve bakım kontrolleri başarılı.**
 

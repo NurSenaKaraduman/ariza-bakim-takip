@@ -14,7 +14,7 @@
 <div class="eyebrow">Kısa çalışma rehberi · 20 Aralık 2026</div>
 <h1>Makine Öğrenmesi Destekli<br>Arıza Analizi ve Bakım Takip Sistemi</h1>
 <p class="muted">Bugüne kadar yaptığımız bölümün mimarisi. 30 Aralık sunumuna hazırlanırken hızlıca tekrar etmek için.</p>
-<div class="notice"><strong>Şu an:</strong> İlk DevExpress ekranı, SQLite bağlantısı ve makine/ölçüm/bakım servisleri çalışıyor. ML.NET modeli eğitildi ve analizler veritabanına kaydedilebiliyor. Ekranın servis/veritabanı/model bağlantısı sonraki aşama.</div>
+<div class="notice"><strong>Şu an:</strong> Makine yönetimi, ölçüm ve analiz, bakım kayıtları ekranları mevcut servislerle ve SQLite ile birleştirildi. Eğitilmiş model uygulamadan çağrılabiliyor. Tam çözüm derlendi, servis ve model kontrolleri geçti. Kullanıcı temel canlı kayıt ve analiz senaryosunu çalıştırdı, kayıtların yeniden açılışta korunduğunu doğruladı. Önceki öğrenme adımları aşağıda tarihsel olarak korunuyor.</div>
 </header>
 <nav aria-label="İçindekiler"><a href="#mimari">Mimari</a><a href="#tablolar">Tablolar</a><a href="#akis">Kayıt akışı</a><a href="#oop">OOP</a><a href="#sunum">Sunum</a></nav>
 
@@ -25,15 +25,15 @@
 <div class="grid">
 <div class="box"><h3>Domain — kavramlarımız</h3><p>Makine, ölçüm, bakım ve analiz sınıfları burada. Nesne oluşturulurken boş metin, geçersiz kimlik ve sayı kontrollerini yapar.</p><small>Örnek dosya: <code>Entities/Makine.cs</code></small></div>
 <div class="box"><h3>Infrastructure — veri erişimi</h3><p>EF Core ile sınıfların SQLite tablolarına karşılığını, ilişkileri ve bağlantı ayarlarını tanımlar.</p><small><code>Data/ArizaBakimDbContext.cs</code><br><code>Data/VeritabaniBaglantisi.cs</code></small></div>
-<div class="box"><h3>WinForms — kullanıcı ekranı</h3><p>DevExpress penceresi, tablo ve düğme burada. İlk günün üç örnek makinesini şimdilik bellekte gösterir.</p><small><code>Forms/MainForm.cs</code> davranışı,<br><code>MainForm.Designer.cs</code> kontrolleri tanımlar.</small></div>
+<div class="box"><h3>WinForms — kullanıcı ekranı</h3><p>DevExpress penceresi, makine yönetimi, ölçüm ve analiz, bakım sekmeleri burada. Kullanıcı verisi servisler üzerinden SQLite dosyasına kaydedilir.</p><small><code>Forms/MainForm.cs</code> davranışı,<br><code>MainForm.Designer.cs</code> kontrolleri tanımlar.</small></div>
 <div class="box"><h3>KurulumKontrolu — deneme aracı</h3><p>Bugün çalıştırdığın konsol programı. Ekrana ihtiyaç duymadan kayıt ve geri okumayı, 26 makine ve 33 ölçüm/bakım kontrolünü çalıştırır.</p><small><code>tools/ArizaBakimTakip.KurulumKontrolu/Program.cs</code></small></div>
 </div>
-<h3 style="margin-top:24px">Mevcut bağlantılar</h3>
+<h3 style="margin-top:24px">İlk denemenin bağlantıları</h3>
 <div class="grid">
-<div><div class="node"><strong>WinForms</strong>DevExpress ekranı</div><div class="arrow" aria-hidden="true">↓</div><div class="node"><strong>Domain</strong>Makine nesneleri</div><p class="muted">Ekran, örnek listeyi bellekte oluşturur.</p></div>
+<div><div class="node"><strong>WinForms</strong>DevExpress ekranı</div><div class="arrow" aria-hidden="true">↓</div><div class="node"><strong>Domain</strong>Makine nesneleri</div><p class="muted">İlk günün ekranı örnek listeyi bellekte oluşturuyordu.</p></div>
 <div><div class="node"><strong>KurulumKontrolu</strong>Konsol giriş noktası</div><div class="arrow" aria-hidden="true">↓</div><div class="node"><strong>Application → depo arayüzü</strong>MakineServisi iş kurallarını denetler</div><div class="arrow" aria-hidden="true">↓</div><div class="node"><strong>Infrastructure → Domain</strong>MakineDeposu, EF Core ve sınıflar</div><div class="arrow" aria-hidden="true">↓</div><div class="node"><strong>SQLite</strong>Kalıcı .db dosyası</div></div>
 </div>
-<div class="box planned" style="margin-top:18px"><span class="badge">Sonraki aşama</span><p><strong>WinForms → Application servisleri → Infrastructure → SQLite</strong></p><p>Application ve makine CRUD işlemleri artık hazır. Planlanan kısım, formdaki düğmeleri bu servislere bağlamak. ML.NET modeli de daha sonra analiz akışına eklenecek.</p></div>
+<div class="box" style="margin-top:18px"><span class="badge">Güncel uygulama akışı</span><p><strong>WinForms → Application servisleri → Infrastructure → SQLite</strong></p><p>Program.cs veritabanını ve servisleri hazırlar. MainForm makine servisini çağırır; OlcumPaneli ölçüm servisi ve kayıtlı modeli kullanan analiz servisini, BakimPaneli bakım servisini kullanır. Kalıcı veritabanı %LocalAppData%/ArizaBakimTakip/ariza-bakim.db konumundadır.</p></div>
 <p class="muted">Neden ayırıyoruz? Ekranın çizimi, iş kuralları ve veriyi saklama kodu birbirine karışmasın. Domain, DevExpress veya EF Core paketine bağımlı değil.</p>
 </section>
 
@@ -62,7 +62,7 @@
 
 <section id="akis">
 <div class="eyebrow">03 · Kod nasıl ilerliyor?</div><h2>İlk bağlantı denemesinin kayıt akışı</h2>
-<p>Şu anda kayıt işlemini konsol programı başlatıyor. Formdaki bir “Kaydet” düğmesine henüz bağlamadık.</p>
+<p>İlk bağlantı denemesinde kayıt işlemini konsol programı başlatıyordu. Bu tarihsel örnek, artık formdaki Kaydet düğmesinin çağırdığı servisin arkasındaki temel işlemleri anlamak içindir.</p>
 <div class="flow">
 <div class="step"><p><strong>Program.cs</strong> dosya yolunu seçer. <code>VeritabaniBaglantisi</code> SQLite ayarlarını oluşturur.</p></div>
 <div class="step"><p><strong>ArizaBakimDbContext</strong> açılır. <code>EnsureCreatedAsync()</code> ilk şemayı gerektiğinde oluşturur.</p></div>
@@ -85,7 +85,7 @@ context.Makineler.<span class="method">Add</span>(makine);
 <p><strong>Kontrol programı → MakineServisi → IMakineDeposu → MakineDeposu → DbContext → SQLite</strong></p>
 <p>Örneğin servis önce geçerli bir Makine nesnesi oluşturur; kodun kullanılıp kullanılmadığını sorar. Uygunsa depo kaydı SQLite'a yazar. Güncellemede kimlik korunur; ölçüm veya bakım kaydı olan makine silinemez.</p>
 <p>Kontrol programı 26 denemeyi ayrı bir dosyada çalıştırır. Son satır: <code>SONUÇ: SQLite, makine, ölçüm ve bakım kontrolleri başarılı.</code></p>
-<p class="muted">Bu bölüm makine CRUD akışını anlatıyor. Ölçüm ve bakım servisleri de aynı yapıyla eklendi; ekrana bağlama ve model sonraki adımlar.</p>
+<p class="muted">Bu bölüm makine CRUD akışını anlatıyor. Ölçüm ve bakım servisleri de aynı yapıyla eklendi; güncel uygulamada hepsi ilgili DevExpress sekmelerine bağlıdır.</p>
 </section>
 <section id="olcum-bakim">
 <div class="eyebrow">3. gün · Ölçüm ve bakım</div><h2>Makinenin kayıtlarını yönetiyoruz</h2>
@@ -120,9 +120,9 @@ context.Makineler.<span class="method">Add</span>(makine);
 <details><summary>Neden projeyi katmanlara ayırdın?</summary><p>Ekran, iş kavramları ve veritabanı kodunu ayrı tutmak için. Domain sınıfları DevExpress’i ve SQLite sağlayıcısını tanımıyor; veri eşlemeleri Infrastructure içinde.</p></details>
 <details><summary>Kaydın gerçekten saklandığını nasıl anladın?</summary><p>Yazma context’i kapandıktan sonra yeni bir context ile aynı dosyadan makine ve ilişkileri okundu. Aynı dosyada tekrar çalıştırınca örnek yeniden eklenmiyor.</p></details>
 <details><summary>Bir makineye birden fazla ölçüm nasıl bağlanıyor?</summary><p>Her ölçüm kendi Id değerini taşır. Aynı makineye ait ölçümlerin MakineId alanı aynı Makine.Id değerine işaret eder. Bu bire çok ilişkidir.</p></details>
-<details><summary>İlk ekrandaki yenile düğmesi ne yapıyor?</summary><p>MainForm.Designer.cs içindeki Click bağlantısı, MainForm.cs içindeki olay metodunu çağırır. Metot OrnekleriYukle’yi çalıştırır ve bellekteki üç örnek yeniden oluşturulur. Henüz veritabanından listeleme yapmaz.</p></details>
-<details><summary>Yapay zekâ kısmı şu anda ne durumda?</summary><p>FastTree modeli eğitildi. AnalizServisi ölçümü okuyup modelden tahmin üretiyor; karar, skor ve model sürümü SQLite’a kaydediliyor. Ekrana bağlama sıradaki aşama. AnalizSonucu.Skor ham skor için ayrıldı; kendiliğinden güven yüzdesi anlamına gelmez.</p></details>
+<details><summary>Makine ekranındaki yenile düğmesi ne yapıyor?</summary><p>MainForm.Designer.cs içindeki Click bağlantısı MainForm.cs içindeki YenileButton_Click metodunu çağırır. ListeleAsync, IMakineServisi üzerinden gerçek SQLite kayıtlarını getirir ve BindingList ile tabloya bağlar.</p></details>
+<details><summary>Yapay zekâ kısmı şu anda ne durumda?</summary><p>FastTree modeli eğitildi. AnalizServisi ölçümü okuyup modelden tahmin üretiyor; karar, skor ve model sürümü SQLite’a kaydediliyor. Modelle analiz et düğmesi seçili ölçümü analiz servisine iletir; sonuç ve geçmiş ekrandaki ikinci tabloda gösterilir. AnalizSonucu.Skor ham skor için ayrıldı; kendiliğinden güven yüzdesi anlamına gelmez.</p></details>
 <div class="box" style="margin-top:22px"><h3>Dosyaları hangi sırayla okuyayım?</h3><p><code>Makine.cs → Olcum.cs / BakimKaydi.cs / AnalizSonucu.cs → GirdiKontrolu.cs → ArizaBakimDbContext.cs → VeritabaniBaglantisi.cs → KurulumKontrolu/Program.cs</code></p><small>İlk ekran için: WinForms/Program.cs → MainForm.cs → MainForm.Designer.cs.</small></div>
 </section>
-<footer>Güncel sürüm · 1–3. gün: sınıflar, SQLite ve servisler · 20 Aralık 2026.<br>Proje ilerledikçe bu rehber güncellenecek. Tek dosyadır; internet bağlantısı gerektirmez.</footer>
+<footer>Güncel sürüm · 1–3. gün: sınıflar, SQLite, servisler ve DevExpress entegrasyonu · 20 Aralık 2026.<br>Proje ilerledikçe bu rehber güncellenecek. Tek dosyadır; internet bağlantısı gerektirmez.</footer>
 </main></body></html>

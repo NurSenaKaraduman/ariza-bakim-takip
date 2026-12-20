@@ -7,6 +7,12 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\ArizaBakimTakip.Domain\ArizaBakimTakip.Domain.csproj" />
+    <ProjectReference Include="..\ArizaBakimTakip.Application\ArizaBakimTakip.Application.csproj" />
+    <ProjectReference Include="..\ArizaBakimTakip.Infrastructure\ArizaBakimTakip.Infrastructure.csproj" />
     <PackageReference Include="DevExpress.Win.Grid" Version="26.1.5" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\models\ariza-model.zip" Link="models\ariza-model.zip" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\models\ariza-model.json" Link="models\ariza-model.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
