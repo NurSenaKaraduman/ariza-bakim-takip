@@ -12,6 +12,8 @@ public partial class MainForm : XtraForm
 {
     private readonly IMakineServisi? makineServisi;
     private bool islemSuruyor;
+    private Func<bool>? digerSekmelerMesgul;
+    private bool HerhangiBirIslemSuruyor => islemSuruyor || (digerSekmelerMesgul?.Invoke() ?? false);
 
     // Tasarımcı formu veritabanına bağlanmadan açabilir.
     public MainForm() => InitializeComponent();
@@ -43,6 +45,9 @@ public partial class MainForm : XtraForm
         sekmeler.TabPages.AddRange(new[] { makineler, olcumler, bakimlar });
         Controls.Add(sekmeler);
         sekmeler.SelectedTabPage = makineler;
+        digerSekmelerMesgul = () => olcumPanel.IslemSuruyor || bakimPanel.IslemSuruyor;
+        // Menü, kısayol ve normal sekme tıklaması aynı geçiş korumasını kullanır.
+        sekmeler.SelectedPageChanging += (_, e) => e.Cancel = HerhangiBirIslemSuruyor;
         sekmeler.SelectedPageChanged += async (_, _) =>
         {
             if (sekmeler.SelectedTabPage == olcumler) await olcumPanel.AktiflesAsync();
@@ -50,6 +55,7 @@ public partial class MainForm : XtraForm
             else await IslemYapAsync(() => ListeleAsync());
         };
         FormClosing += (_, e) => { if (olcumPanel.IslemSuruyor || bakimPanel.IslemSuruyor) e.Cancel = true; };
+        MenuOlustur(sekmeler, makineler, olcumler, bakimlar);
     }
 
     private IMakineServisi Servis => makineServisi

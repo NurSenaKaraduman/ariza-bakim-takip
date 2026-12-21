@@ -28,6 +28,12 @@ Fırat Üniversitesi **Nesne Tabanlı Programlama** dersi kapsamında geliştiri
 - Ölçümler geçmiş kayıt olarak korunur; yeni değerler için yeni ölçüm eklenir.
 - Eğitilmiş model uygulamayla birlikte bulunur; analiz için yeniden eğitim veya bulut API çağrısı gerekmez.
 
+### Form ve menü özellikleri
+
+- **Ekranlar** menüsünden veya **Ctrl+1** (makine), **Ctrl+2** (ölçüm ve analiz), **Ctrl+3** (bakım) kısayollarından mevcut sekmeler seçilir. İşlem sırasında ekran geçişi engellenir.
+- **Yardım → Hakkında** kenarlıksız pencereyi açar; `TransparencyKey` ile kartın dışı şeffaftır, kart opaktır. **Kapat** veya **Esc** ile kapanır.
+- Makine tablosunda sağ tıkla **Düzenle**, **Sil** ve **Yenile** kullanılabilir. Boş alanda Düzenle/Sil pasiftir; silme onayı ve ilişkili kayıt koruması devam eder.
+
 ## Kurulum ve çalıştırma
 
 ### Gereksinimler
