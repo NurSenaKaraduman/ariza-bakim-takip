@@ -1,0 +1,12 @@
+using ArizaBakimTakip.Domain.Entities;
+using ArizaBakimTakip.Infrastructure.Reporting;
+using PdfSharp.Pdf.IO;
+var cikti = Path.GetFullPath(args.Length > 0 ? args[0] : "artifacts/pdf-kontrol");
+Directory.CreateDirectory(cikti);
+var liste = Enumerable.Range(1, 40).Select(i => new Makine(i, $"TEST-{i:000}", "Örnek Çelik İşleme Makinesi ŞĞİÜÖÇ ığüşöç", new string('M', 100))).ToList();
+var dosya = Path.Combine(cikti, "Ornek_Makine_Envanteri.pdf");
+MakinePdfRaporu.Kaydet(dosya, liste);
+using var pdf = PdfReader.Open(dosya, PdfDocumentOpenMode.Import);
+if (pdf.PageCount < 2) throw new Exception("Çok sayfalı rapor kontrolü başarısız.");
+MakinePdfRaporu.Kaydet(Path.Combine(cikti, "Bos_Envanter.pdf"), Array.Empty<Makine>());
+Console.WriteLine($"PDF başarılı: {pdf.PageCount} sayfa. Örnekler: {cikti}. Bunlar temsili test verileridir.");

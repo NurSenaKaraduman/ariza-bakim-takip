@@ -21,7 +21,11 @@ public partial class MainForm
             yonetici.MainMenu = anaMenu;
             var ekranlar = new BarSubItem(yonetici, "Ekranlar");
             var yardim = new BarSubItem(yonetici, "Yardım");
-            anaMenu.AddItems(new BarItem[] { ekranlar, yardim });
+            var raporlar = new BarSubItem(yonetici, "Raporlar");
+            anaMenu.AddItems(new BarItem[] { ekranlar, raporlar, yardim });
+            var pdf = new BarButtonItem(yonetici, "Makine envanteri (PDF)");
+            pdf.ItemClick += async (_, _) => await MakinePdfKaydetAsync();
+            raporlar.AddItem(pdf);
 
             void EkranKomutuEkle(XtraTabPage sayfa, Keys tus)
             {

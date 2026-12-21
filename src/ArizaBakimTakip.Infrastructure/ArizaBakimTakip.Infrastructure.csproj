@@ -6,6 +6,7 @@
     <ProjectReference Include="..\ArizaBakimTakip.Application\ArizaBakimTakip.Application.csproj" />
     <ProjectReference Include="..\ArizaBakimTakip.Domain\ArizaBakimTakip.Domain.csproj" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
+    <PackageReference Include="PDFsharp" Version="6.5.1" />
     <PackageReference Include="Microsoft.ML" Version="6.0.0" />
     <PackageReference Include="Microsoft.ML.FastTree" Version="6.0.0" />
   </ItemGroup>
