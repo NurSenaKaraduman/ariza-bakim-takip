@@ -193,3 +193,13 @@ API anahtarları, parolalar, kişisel lisans dosyaları, yerel veritabanları ve
 - [ML.NET belgeleri](https://learn.microsoft.com/dotnet/machine-learning/)
 - [EF Core SQLite](https://learn.microsoft.com/ef/core/providers/sqlite/)
 - [DevExpress WinForms](https://docs.devexpress.com/WindowsForms/)
+
+## Rapor ve çalışma belgeleri
+
+Sunum tarihi: **24 Aralık 2026**.
+
+- [İnternetsiz çalışma rehberi](docs/Calisma_Rehberi.html): mimari, kayıt/analiz akışları, açıklamalı kod, menü özellikleri ve 17 sunum sorusu. İndirip tarayıcıda açabilirsiniz.
+- [Rapor taslağı — Word](docs/rapor/NTP_Proje_Raporu_Taslak.docx) ve [PDF](docs/rapor/NTP_Proje_Raporu_Taslak.pdf): öğretmenin örneğindeki başlıklar, beş UML diyagramı, ER, model sonuçları ve kaynaklar.
+- [Teslim kontrolü ve kalan işler](docs/TESLIM_KONTROLU.md).
+
+Rapor **henüz nihai değildir**: gerçek form görüntüleri, uygulamadan PDF çıktısı ve test edilmiş setup paketi eklenmelidir. Raporun PDF kopyası, uygulamanın PDF üretme özelliğinin yerine geçmez.
