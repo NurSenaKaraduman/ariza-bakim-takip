@@ -194,12 +194,12 @@ API anahtarları, parolalar, kişisel lisans dosyaları, yerel veritabanları ve
 - [EF Core SQLite](https://learn.microsoft.com/ef/core/providers/sqlite/)
 - [DevExpress WinForms](https://docs.devexpress.com/WindowsForms/)
 
-## Rapor ve çalışma belgeleri
+## Rapor ve teslim dosyaları
 
-Sunum tarihi: **24 Aralık 2026**.
+Sunum: **24 Aralık 2026**. [Word raporu](docs/rapor/NTP_Proje_Raporu.docx), [PDF raporu](docs/rapor/NTP_Proje_Raporu.pdf), [çalışma rehberi](docs/Calisma_Rehberi.html) ve [teslim kontrolü](docs/TESLIM_KONTROLU.md).
 
-- [İnternetsiz çalışma rehberi](docs/Calisma_Rehberi.html): mimari, kayıt/analiz akışları, açıklamalı kod, menü özellikleri ve 17 sunum sorusu. İndirip tarayıcıda açabilirsiniz.
-- [Rapor taslağı — Word](docs/rapor/NTP_Proje_Raporu_Taslak.docx) ve [PDF](docs/rapor/NTP_Proje_Raporu_Taslak.pdf): öğretmenin örneğindeki başlıklar, beş UML diyagramı, ER, model sonuçları ve kaynaklar.
-- [Teslim kontrolü ve kalan işler](docs/TESLIM_KONTROLU.md).
+**PDF:** Raporlar → Makine envanteri (PDF). Servisten okunan tüm makineleri sayfalı PDF'e kaydeder. [40 temsili kayıtla üretilen örnek çıktı](docs/rapor/Ornek_Makine_Envanteri_Temsili.pdf). Türkçe karakter ve çok sayfa kontrolü geçti.
 
-Rapor **henüz nihai değildir**: gerçek form görüntüleri, uygulamadan PDF çıktısı ve test edilmiş setup paketi eklenmelidir. Raporun PDF kopyası, uygulamanın PDF üretme özelliğinin yerine geçmez.
+**Kurulum:** [Windows x64 setup.exe](docs/teslim/ArizaBakimTakip_Setup.exe). .NET çalışma ortamı ve kayıtlı model dosyaları dahildir. DevExpress kullanım hakkı ayrıca gereklidir. [Üretim scripti](installer/SetupHazirla.ps1) Inno Setup derleyici yolunu `-Iscc` parametresiyle alır.
+
+26 makine ve 33 ölçüm/bakım kontrolü yeniden başarılı oldu. Kullanıcı diğer bilgisayarda yeni PDF menüsü ve setup ile kurup açmayı başarılı olarak bildirdi. Son sürüm sunum öncesi tekrar denenecektir. Kaldırma ve bütün arayüz ayrıntıları bu oturumda bizzat doğrulanmış değildir.
